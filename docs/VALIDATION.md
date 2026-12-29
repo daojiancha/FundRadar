@@ -1,6 +1,14 @@
 # FundRadar v0.1.0 Beta 验证记录
 
-本记录区分本地可重复检查、过去的联网抽样与仍需原生环境确认的部分。Linux x86_64 为本轮实际运行平台。官方源码入口仅面向 Windows x64 和 Linux x86_64。
+本记录区分发布前的原生 CI、本地回归与过去的联网抽样。官方源码入口仅面向 Windows x64 和 Linux x86_64。
+
+## 原生 CI
+
+[GitHub Actions 验证记录](https://github.com/daojiancha/FundRadar/actions/runs/52468791639)对应提交 `2ac0465`，覆盖本版程序和启动脚本。后续提交的检查可在 [Actions](https://github.com/daojiancha/FundRadar/actions/workflows/test.yml) 查看。
+
+- Windows Server 2025 x64 在中文和空格路径中解压源码，调用 `Start-FundRadar.cmd --check`。首次安装及 uv 离线复启都成功读取本机界面、默认设置和虚构日报。故意损坏的启动依赖文件在解压前被拒绝。此检查不涉及实际用户的 Windows 10/11 桌面、浏览器关联和安全软件。
+- Ubuntu 26.04 x86_64 使用 Python 3.12 执行锁文件与样例校验、Ruff、243 项 pytest 用例、离线演示和 Linux 脚本自检，均通过。
+- 首次 Windows CI 暴露出在部分 PowerShell 环境下无法加载 Get-FileHash 的问题。启动器改用 .NET 计算同一份 SHA-256 摘要，继续与固定值核对。
 
 ## 本地验证
 
@@ -11,7 +19,7 @@
 | 离线样例 | 独立脚本对照输入与预期结果。7 条输入剔除 2 条窗外、1 条重复、1 条无关，输出依次为 a2、b1、a1 |
 | Chromium | 在临时私有目录验证首次引导、虚构预览、基金代码 000022 筛选、完整导出、分页与日期、定时开关、无效机器人地址拒绝。抽查 320、390、720、740、960、1360 像素页面宽度 |
 | Docker | 本地从本版源码构建默认镜像，禁网运行，核对 UID 10001、可写目录、PDFium、示例配置和 3 条公告。未发布镜像 |
-| Windows | 校验了脚本指定的 uv 安装包 SHA-256 和解压入口。按锁定哈希离线安装 83 个 Windows 目标依赖，检查 76 个原生扩展的 AMD64 标识。检查在 Linux 完成，Windows 脚本和原生 UI 仍需在 Windows 执行 |
+| Windows | 校验了脚本指定的 uv 安装包 SHA-256 和解压入口。按锁定哈希离线安装 83 个 Windows 目标依赖，检查 76 个原生扩展的 AMD64 标识。这些静态检查在 Linux 完成，原生启动结果见上方 CI |
 
 ## 从源码复测
 
@@ -22,7 +30,7 @@
 | Windows x64 命令提示符 | `Start-FundRadar.cmd --check` |
 | Linux x86_64 | `sh Start-FundRadar.sh --check` |
 
-自检读取界面、引导状态、空历史、定时初始状态、模拟消息和虚构日报。成功时终端显示 `OK` 和 PDFium 版本。完整测试见[贡献指南](../CONTRIBUTING.md)。CI 为 Windows 设置了含空格、中文路径的首次启动和依赖缓存复测。Docker 仅手动触发。本次未运行远程 CI。
+自检读取界面、引导状态、空历史、定时初始状态、模拟消息和虚构日报。成功时终端显示 `OK` 和 PDFium 版本。完整测试见[贡献指南](../CONTRIBUTING.md)。CI 为 Windows 设置了含空格、中文路径的首次启动和依赖缓存复测。Docker 检查仅在手动触发工作流时运行。
 
 ## 真实来源抽样与限制
 

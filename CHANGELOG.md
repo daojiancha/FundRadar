@@ -1,6 +1,6 @@
 # FundRadar 版本说明
 
-## v0.1.0 Beta · 首个公开测试候选版
+## v0.1.0 Beta · 首个公开测试版
 
 **一份能解释关联原因的公告日报。** 输入沪深自选股或支持的基金代码，通过证券代码、历史报告期和公开披露找到相关公告。安装完成后可以直接试读虚构日报，无需模型密钥。
 
@@ -12,7 +12,7 @@
 
 ### 安装与已知限制
 
-官方仅支持 Windows x64 和 Linux x86_64 源码启动。解压后在 Windows 双击 `Start-FundRadar.cmd`，Linux 安装 uv 后运行 `sh Start-FundRadar.sh`。首次安装需联网。Windows 原生启动仍待验证。没有发布预编译程序或容器镜像。
+官方仅支持 Windows x64 和 Linux x86_64 源码启动。解压后在 Windows 双击 `Start-FundRadar.cmd`，Linux 安装 uv 后运行 `sh Start-FundRadar.sh`。首次安装需联网。Windows Server 2025 已通过首次启动、缓存复启和损坏文件拒绝测试。Windows 10/11 桌面交互未做人工实测。没有发布预编译程序或容器镜像。
 
 基金自动同步限部分产品的历史前十大股票。沪市附件可能不可用。历史权重不能代表实时仓位，模型选句与 OCR 均需人工核对。真实数据受来源条款约束。
 

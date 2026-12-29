@@ -2,6 +2,7 @@
 <h1 align="center">FundRadar</h1>
 <p align="center"><strong>Which company announcements relate to the funds I follow?</strong></p>
 <p align="center">v0.1.0 Beta · Windows x64 / Linux x86_64 · MIT · <a href="README.md">中文</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/releases/download/v0.1.0-beta/FundRadar-v0.1.0-beta.zip"><b>Download v0.1.0 Beta source</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar matches Shanghai and Shenzhen announcements against your watchlist and historical fund disclosures. A Chinese-language report shows why each notice matched, when the position was reported and where to check the original. Local rules work without an API key or a brokerage account.
 
@@ -11,7 +12,7 @@ FundRadar matches Shanghai and Shenzhen announcements against your watchlist and
 
 Extract the entire archive into a private writable directory. First launch downloads dependencies, including a pinned Horizon revision. Both launchers use Python 3.12 in an isolated environment.
 
-- **Windows 10/11 x64** — Double-click `Start-FundRadar.cmd`. Windows PowerShell, curl and tar are required. Native launch verification is pending.
+- **Windows 10/11 x64** — Double-click `Start-FundRadar.cmd`. Windows PowerShell, curl and tar are required. The automated launch check passed on Windows Server 2025.
 - **Linux x86_64** — Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run `sh Start-FundRadar.sh` in the project root.
 
 Keep the terminal open. Use the displayed loopback address if your browser does not open automatically. Click 退出服务 or press Ctrl+C to stop. Only these two source paths are supported.

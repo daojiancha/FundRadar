@@ -3,6 +3,7 @@
 <p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
 <p align="center">v0.1.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
 <p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/releases/download/v0.1.0-beta/FundRadar-v0.1.0-beta.zip"><b>下载 v0.1.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
 
@@ -14,7 +15,7 @@ FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起�
 
 | 官方支持范围 | 启动方式 |
 |---|---|
-| Windows 10/11 x64 | 双击 `Start-FundRadar.cmd`。需要系统自带的 curl、tar 和 Windows PowerShell。原生启动仍待验证 |
+| Windows 10/11 x64 | 双击 `Start-FundRadar.cmd`。需要系统自带的 curl、tar 和 Windows PowerShell。已通过 Windows Server 2025 自动启动检查 |
 | Linux x86_64 | 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，在项目目录执行 `sh Start-FundRadar.sh` |
 
 只提供源码。请核对文件来源，遵循系统安全提示。窗口会显示 `127.0.0.1` 地址。关闭标签页后服务仍在运行，点页脚「退出服务」或在启动窗口按 Ctrl+C 停止。
