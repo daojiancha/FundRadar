@@ -3,7 +3,7 @@
 <p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
 <p align="center">v0.1.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
 <p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/releases/download/v0.1.0-beta/FundRadar-v0.1.0-beta.zip"><b>下载 v0.1.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.1.0-beta.zip"><b>下载 v0.1.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
 

@@ -2,7 +2,7 @@
 <h1 align="center">FundRadar</h1>
 <p align="center"><strong>Which company announcements relate to the funds I follow?</strong></p>
 <p align="center">v0.1.0 Beta · Windows x64 / Linux x86_64 · MIT · <a href="README.md">中文</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/releases/download/v0.1.0-beta/FundRadar-v0.1.0-beta.zip"><b>Download v0.1.0 Beta source</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.1.0-beta.zip"><b>Download v0.1.0 Beta source</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar matches Shanghai and Shenzhen announcements against your watchlist and historical fund disclosures. A Chinese-language report shows why each notice matched, when the position was reported and where to check the original. Local rules work without an API key or a brokerage account.
 
