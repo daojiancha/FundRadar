@@ -1,4 +1,15 @@
-# FundRadar v0.1.0 Beta 验证记录
+# FundRadar v0.2.0 Beta 验证记录
+
+## Agent 接入
+
+- Linux 隔离目录下用 Codex CLI 0.172.0-alpha.2 的 App Server 发现技能并直接调用全部六个 MCP 工具。未发起付费模型对话。Claude Code 2.1.63 的 `claude mcp list` 检查显示已连接。
+- 2026-12-29 北京时间，用 Codex 查询 SH.601998 与 SZ.000333 过去 168 小时的公开公告，返回 3 条，含深市公告 PDF 第 1 页的文本证据。另一次查询 F.050001 获得 2026-09-30 期末前十持仓和 13 条关联公告，时间限制内仅覆盖 8 只股票。计数为单次抽样，不能据此推断长期覆盖率。
+- 五种配置均由 MCP Python SDK 通过子进程验证。Cursor、VS Code、WorkBuddy 未做原生客户端操作，不能据此推断客户端会自动启用技能。客户端认证、模型路由、权限弹窗、商店上架及付费功能不在该测试范围。
+- [GitHub Actions](https://github.com/daojiancha/FundRadar/actions/workflows/test.yml) 在 Windows 和 Linux 运行启动自检、菜单安装和 `tools/check_agent.py`。Linux 另跑完整离线 pytest、Ruff 与演示，容器任务手动触发。以对应提交的工作流结果为准。
+
+复测方法见[安装指南](AGENT_SETUP.md)。下面保留上一版基线，原生 CI 编号和旧用例数均对应当时的版本。
+
+## v0.1.0 Beta 历史记录
 
 本记录区分发布前的原生 CI、本地回归与过去的联网抽样。官方源码入口仅面向 Windows x64 和 Linux x86_64。
 

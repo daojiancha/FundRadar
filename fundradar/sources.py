@@ -27,7 +27,12 @@ from .szse import fetch_szse
 
 
 async def collect(
-    config: Config, index: ExposureIndex, since: datetime, until: datetime
+    config: Config,
+    index: ExposureIndex,
+    since: datetime,
+    until: datetime,
+    *,
+    deadline: float | None = None,
 ) -> list[Batch]:
     if not index.targets:
         return []
@@ -103,9 +108,20 @@ async def collect(
             timeout=15, verify=ssl.create_default_context()
         ) as client:
             for i, stock in enumerate(sorted(stocks)):
-                if i:
-                    await asyncio.sleep(1)
-                batches.append(await fetch_market(stock, since, until, client))
+                if (
+                    deadline is not None
+                    and asyncio.get_running_loop().time() >= deadline
+                ):
+                    break
+                try:
+                    async with asyncio.timeout_at(deadline):
+                        if i:
+                            await asyncio.sleep(1)
+                        batches.append(await fetch_market(stock, since, until, client))
+                except TimeoutError:
+                    if deadline is None:
+                        raise
+                    break
     if boc.STOCK in index.targets and any(
         isinstance(s, BOCConfig) for s in config.sources
     ):

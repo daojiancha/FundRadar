@@ -94,7 +94,7 @@ def test_beta_platforms_and_assets():
     assert "workflow_dispatch" in workflow and "build_desktop" not in workflow
     for name in ["README.md", "README.en.md", "CHANGELOG.md"]:
         doc = (ROOT / name).read_text()
-        assert "v0.1.0" in doc and "Beta" in doc
+        assert "v0.2.0" in doc and "Beta" in doc
         assert "FundRadar-M7" not in doc and "Start-FundRadar.command" not in doc
     assert (ROOT / "docs/demo.gif").read_bytes().startswith(b"GIF89a")
     for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:

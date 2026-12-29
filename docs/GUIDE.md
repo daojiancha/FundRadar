@@ -1,4 +1,6 @@
-# FundRadar v0.1.0 Beta 使用指南
+# FundRadar v0.2.0 Beta 使用指南
+
+想在 Agent 内使用？请见 [MCP 和 Skill 安装指南](AGENT_SETUP.md)。
 
 ## 从解压到第一份日报
 

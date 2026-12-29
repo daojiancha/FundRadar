@@ -1,11 +1,17 @@
 <p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
 <h1 align="center">FundRadar · 持仓雷达</h1>
 <p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
-<p align="center">v0.1.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
+<p align="center">v0.2.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
 <p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.1.0-beta.zip"><b>下载 v0.1.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.2.0-beta.zip"><b>下载 v0.2.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
+
+## 在 Agent 里使用
+
+下载并解压源码，Windows 双击 **Install-Agent.cmd**，Linux 安装 uv 后运行 `sh Install-Agent.sh`。选择 Codex、Cursor、WorkBuddy、Claude Code 或 VS Code，回车先试虚构数据。重启客户端后问「用 FundRadar 查演示基金 000022 关联的公告，列出原文和报告期」。
+
+[安装、真实数据与卸载](docs/AGENT_SETUP.md) · [六项只读工具的验证范围](docs/VALIDATION.md) · [Agent Skill](skills/fundradar/SKILL.md)
 
 ![虚构示例演示。试读日报，输入 000022，查看一条问询公告关联的两只基金](docs/demo.gif)
 

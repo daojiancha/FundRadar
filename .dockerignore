@@ -44,3 +44,8 @@ examples/live/**
 !tools/
 tools/**
 !tools/setup_ocr.py
+
+!skills/
+skills/**
+!skills/fundradar/
+!skills/fundradar/SKILL.md

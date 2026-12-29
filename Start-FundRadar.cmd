@@ -13,7 +13,7 @@ if /i not "%CPU%"=="AMD64" (
     echo This launcher supports Windows x64.
     goto fail
 )
-if not "%~1"=="" if /i not "%~1"=="--check" if /i not "%~1"=="--ocr" goto fail
+if not "%~1"=="" if /i not "%~1"=="--check" if /i not "%~1"=="--ocr" if /i not "%~1"=="--agent" goto fail
 set "SRC=https://files.pythonhosted.org/packages/dd/ef/ceeabf3631117f7354787d9fb1ffe943899e59ed4b887a696ed547e47e76/uv-0.13.9-py3-none-win_amd64.whl"
 set "CHECKSUM=6a44b2ed8111d2f60d2b92627c5dccda3f7ed7570b18ce115e569cd68c28246b"
 if not exist "%CACHE_DIR%" mkdir "%CACHE_DIR%" || goto fail
@@ -33,6 +33,12 @@ goto launch
 :basic
 "%CACHE_DIR%\uv-0.13.9.data\scripts\uv.exe" sync --frozen --no-dev --python 3.12 || goto fail
 :launch
+if /i "%~1"=="--agent" (
+    "%UV_PROJECT_ENVIRONMENT%\Scripts\python.exe" -I -X utf8 -m fundradar.installer menu || goto fail
+    pause
+    popd
+    exit /b 0
+)
 if /i "%~1"=="--check" (
     "%UV_PROJECT_ENVIRONMENT%\Scripts\python.exe" -I tools\check_launch.py || goto fail
 ) else (
