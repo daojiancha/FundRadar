@@ -22,7 +22,7 @@ if exist "%ARCHIVE%" goto verify
 "%SystemRoot%\System32\curl.exe" --fail --connect-timeout 15 --max-time 180 --silent --show-error --proto "=https" "%SRC%" -o "%ARCHIVE%.part" || goto fail
 move /Y "%ARCHIVE%.part" "%ARCHIVE%" >nul || goto fail
 :verify
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; if ((Get-FileHash -Algorithm SHA256 -LiteralPath $env:ARCHIVE).Hash -ne $env:CHECKSUM) { exit 1 }" || goto fail
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $sha=[System.Security.Cryptography.SHA256]::Create(); try { $hash=[BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($env:ARCHIVE))).Replace('-', '') } finally { $sha.Dispose() }; if ($hash -ne $env:CHECKSUM) { [Console]::Error.WriteLine('SHA256 mismatch'); exit 1 }" || goto fail
 "%SystemRoot%\System32\tar.exe" -xf "%ARCHIVE%" -C "%CACHE_DIR%" uv-0.13.9.data/scripts/uv.exe || goto fail
 if /i "%~1"=="--ocr" goto ocr
 if not exist "%UV_PROJECT_ENVIRONMENT%\share\fundradar-ocr\chi_sim.traineddata" goto basic

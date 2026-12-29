@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: python -m pip install uv==0.13.9
@@ -31,7 +31,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Test startup and fictional report in a path containing spaces
@@ -47,14 +47,26 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $env:UV_OFFLINE = '1'
           .\Start-FundRadar.cmd --check
-          exit $LASTEXITCODE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Reject a damaged bootstrap archive before extraction
+        shell: pwsh
+        run: |
+          Set-Location (Join-Path $env:RUNNER_TEMP '持仓雷达 test')
+          $archive = Get-Item '.fundradar/bootstrap/uv-0.13.9-AMD64.zip'
+          [IO.File]::AppendAllText($archive.FullName, 'test')
+          $result = & .\Start-FundRadar.cmd --check 2>&1
+          if ($LASTEXITCODE -eq 0 -or "$result" -notmatch 'SHA256 mismatch') {
+            throw "Unexpected verification result: $result"
+          }
+          Write-Host 'Damaged archive rejected'
+          exit 0
 
   container:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: docker build -t fundradar:dev .

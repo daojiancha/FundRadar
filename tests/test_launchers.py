@@ -34,10 +34,16 @@ def test_one_click_files():
         ]:
             assert part in script
         assert "bypass" not in script.lower()
-    assert "Get-FileHash" in (ROOT / "Start-FundRadar.cmd").read_text()
     win = (ROOT / "Start-FundRadar.cmd").read_text()
     assert "https://files.pythonhosted.org/" in win and "0.13.9" in win
     assert "--extra ocr" in win
+    assert "Get-FileHash" not in win
+    assert "[System.Security.Cryptography.SHA256]::Create()" in win
+    assert "ComputeHash" in win and "-ne $env:CHECKSUM" in win
+    assert win.index("ComputeHash") < win.index("tar.exe")
+    assert "|| goto fail" in next(
+        line for line in win.splitlines() if "ComputeHash" in line
+    )
     assert (ROOT / "tools/check_launch.py").is_file()
 
 
