@@ -1,0 +1,9 @@
+{
+  "watch": {"stocks":["SH.600519","SH.600036","SH.601398","SH.601318"]},
+  "sources":[
+    {"kind":"sse","stock_id":"SH.600519"},
+    {"kind":"sse","stock_id":"SH.600036"},
+    {"kind":"sse","stock_id":"SH.601398"},
+    {"kind":"sse","stock_id":"SH.601318"}
+  ]
+}

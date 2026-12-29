@@ -1,0 +1,19 @@
+.env*
+.venv/
+private/
+.fundradar/
+*.sqlite*
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+.superpowers/
+# Local credentials and generated reports outside the default private directory
+*.pem
+*.key
+**/runs/
+**/observations/
+**/documents/
+*.log
+.DS_Store
+Thumbs.db

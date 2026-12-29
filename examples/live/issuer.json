@@ -1,0 +1,6 @@
+{
+  "watch": {"stocks":["SH.601988"]},
+  "sources":[{"kind":"boc"}],
+  "fetch_pdf":true,
+  "lookback_hours":72
+}

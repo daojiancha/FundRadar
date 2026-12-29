@@ -1,0 +1,8 @@
+{
+  "watch": {"stocks": ["SZ.000333","SH.600036"], "funds": ["F.000001","F.110022"]},
+  "sources": [{"kind": "szse_watch"}, {"kind": "sse_watch"}],
+  "sync_chinaamc": ["F.000001"],
+  "sync_efunds": ["F.110022"],
+  "lookback_hours": 168,
+  "fetch_pdf": true
+}

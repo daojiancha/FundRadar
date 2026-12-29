@@ -1,0 +1,6 @@
+{
+  "watch": {"stocks": ["SZ.000333"]},
+  "sources": [{"kind": "szse", "stock_id": "SZ.000333"}],
+  "lookback_hours": 168,
+  "fetch_pdf": true
+}

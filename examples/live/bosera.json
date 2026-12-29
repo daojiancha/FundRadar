@@ -1,0 +1,7 @@
+{
+  "watch": {"funds":["F.050001"]},
+  "sources":[{"kind":"sse_watch"},{"kind":"szse_watch"}],
+  "sync_bosera":["F.050001"],
+  "lookback_hours":168,
+  "fetch_pdf":true
+}

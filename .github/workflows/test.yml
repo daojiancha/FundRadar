@@ -1,0 +1,62 @@
+name: Source checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install uv==0.13.9
+      - run: uv lock --check
+      - run: uv sync --frozen
+      - run: python tools/check_demo.py
+      - run: uv run --offline --frozen ruff check fundradar tests tools
+      - run: uv run --offline --frozen ruff format --check fundradar tests tools
+      - run: uv run --offline --frozen pytest -q --disable-socket --allow-unix-socket
+      - run: uv run --offline --frozen fundradar demo --out .fundradar/demo
+      - run: sh Start-FundRadar.sh --check
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test startup and fictional report in a path containing spaces
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP '持仓雷达 test'
+          New-Item -ItemType Directory -Path $dest | Out-Null
+          git archive --format=zip -o "$env:RUNNER_TEMP\source.zip" HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive "$env:RUNNER_TEMP\source.zip" -DestinationPath $dest
+          Set-Location $dest
+          .\Start-FundRadar.cmd --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:UV_OFFLINE = '1'
+          .\Start-FundRadar.cmd --check
+          exit $LASTEXITCODE
+
+  container:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t fundradar:dev .
+      - run: docker run --rm --network none fundradar:dev demo --out /tmp/demo
+      - run: docker run --rm --network none --entrypoint /app/.venv/bin/python fundradar:dev -c 'import os,json,pypdfium2; from fundradar.studio import WEB; assert (WEB/"app.js").read_text() and pypdfium2.PdfDocument; assert os.getuid()==10001 and os.access(".fundradar",os.W_OK); json.load(open("examples/live/shanghai.json"))'

@@ -1,0 +1,7 @@
+{
+  "watch": {"stocks":["SH.601988","SH.601998"]},
+  "sources":[{"kind":"sse_watch"}],
+  "fetch_pdf":true,
+  "issuer_pdf":true,
+  "lookback_hours":168
+}

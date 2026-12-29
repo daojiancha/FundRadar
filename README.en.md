@@ -1,0 +1,48 @@
+<p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
+<h1 align="center">FundRadar</h1>
+<p align="center"><strong>Which company announcements relate to the funds I follow?</strong></p>
+<p align="center">v0.1.0 Beta · Windows x64 / Linux x86_64 · MIT · <a href="README.md">中文</a></p>
+
+FundRadar matches Shanghai and Shenzhen announcements against your watchlist and historical fund disclosures. A Chinese-language report shows why each notice matched, when the position was reported and where to check the original. Local rules work without an API key or a brokerage account.
+
+![Filter a fictional report by fund 000022 to see an inquiry involving two funds](docs/demo.gif)
+
+## Start from source
+
+Extract the entire archive into a private writable directory. First launch downloads dependencies, including a pinned Horizon revision. Both launchers use Python 3.12 in an isolated environment.
+
+- **Windows 10/11 x64** — Double-click `Start-FundRadar.cmd`. Windows PowerShell, curl and tar are required. Native launch verification is pending.
+- **Linux x86_64** — Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run `sh Start-FundRadar.sh` in the project root.
+
+Keep the terminal open. Use the displayed loopback address if your browser does not open automatically. Click 退出服务 or press Ctrl+C to stop. Only these two source paths are supported.
+
+## Try it offline
+
+Click 试读日报 or 预览示例. Enter `000022` in the search field. Just one notice remains. Its issuer is absent from the direct watchlist but appears in two fictional fund disclosures. The reported 8% and 6% refer to different funds. They cannot be added together to estimate your exposure. Clear the filter to see an original notice and its correction.
+
+For a headless demo, install uv and run these commands from the project root. The initial sync requires network access.
+
+```sh
+uv sync --frozen
+uv run --offline --frozen fundradar demo --out .fundradar/demo
+```
+
+## Using live sources
+
+Remove any unwanted sample codes. Select a stock or a fund manager and enter a code. Choose a lookback window, optionally enable PDF extraction and click 保存并生成. Live queries reveal the requested codes to the corresponding providers. Only use sources you have permission to access.
+
+- The UI accepts up to 20 stocks and 5 funds. It supports selected top-ten equity disclosures from E Fund, ChinaAMC and Bosera. Holdings can be stale. Missing positions do not prove zero exposure.
+- Automatic queries cover up to 20 stocks per exchange. Check coverage warnings before interpreting an empty report. Each run tries up to five PDFs, reading at most the first five pages of each. Some announcements have titles only.
+- Reports and settings default to `.fundradar/studio`. Exports include the entire report, even when filtered. Keep your data and loopback port private. This tool is for reviewing information and does not provide investment advice.
+
+## Optional features
+
+OCR, DeepSeek, Qwen, Ollama, scheduling, Feishu and self-built Docker images are experimental. Cloud models require consent and may incur charges. Scheduled runs use local rules while the app is running. They never invoke paid models. A message preview uses fictional data.
+
+CLI delivery requires an enabled Feishu configuration, `FUNDRADAR_FEISHU_URL` and `--notify`. Check the group before using `delivery resolve` for unresolved receipts. See the [detailed guide in Chinese](docs/GUIDE.md).
+
+## Project
+
+FundRadar uses [Horizon](https://github.com/Thysrael/Horizon) components for RSS, the local Ollama client and webhooks. This independent project implements Chinese filings, historical holdings matching, PDF evidence and the local UI.
+
+[Sample report](examples/demo/report.example.md) · [Source terms](docs/DATA_SOURCES.md) · [Validation](docs/VALIDATION.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

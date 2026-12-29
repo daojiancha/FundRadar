@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="csrf" content="__CSRF__" />
+    <link rel="icon" href="/radar.svg" type="image/svg+xml" />
+    <title>FundRadar · 持仓雷达 · v0.1.0 Beta</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="tune" viewBox="0 0 24 24">
+          <path d="M3 7h5m4 0h9M3 17h10m4 0h4" />
+          <circle cx="10" cy="7" r="2.5" />
+          <circle cx="15" cy="17" r="2.5" />
+        </symbol>
+        <symbol id="paper" viewBox="0 0 24 24">
+          <path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6" />
+        </symbol>
+        <symbol id="help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.6c-.7.8-2 1-2 2.5M12 16.5h.01" />
+        </symbol>
+        <symbol id="eye" viewBox="0 0 24 24">
+          <path d="M2 12q10-16 20 0-10 16-20 0z" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="save" viewBox="0 0 24 24">
+          <path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4zM8 3v6h8V3M7 21v-7h10v7" />
+        </symbol>
+        <symbol id="watch" viewBox="0 0 24 24">
+          <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4z" />
+        </symbol>
+        <symbol id="spark" viewBox="0 0 24 24">
+          <path
+            d="M10 5q.8 8 8 8-7.2 0-8 8-1-8-8-8 7 0 8-8zm8-3q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4z"
+          />
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></symbol>
+        <symbol id="protect" viewBox="0 0 24 24">
+          <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 5-5" />
+        </symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l4 2" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+        <symbol id="download" viewBox="0 0 24 24">
+          <path d="M12 3v12l-5-5m5 5 5-5M4 16v5h16v-5" />
+        </symbol>
+        <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <img src="/radar.svg" width="34" height="34" alt="" />FundRadar
+        </div>
+        <nav>
+          <button id="settingsTab" class="active">
+            <svg><use href="#tune" /></svg>雷达配置</button
+          ><button id="reportTab">
+            <svg><use href="#paper" /></svg>我的日报
+          </button>
+          <button id="scheduleTab"><svg><use href="#clock" /></svg>定时与通知</button>
+        </nav>
+        <span class="status"><i></i>本机运行</span>
+        <button id="guide" class="plain">
+          <svg><use href="#help" /></svg>使用指南
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="setup">
+        <div class="heading">
+          <div>
+            <h1>雷达配置</h1>
+            <p>设置关注标的和解读方式，生成你的专属公告日报。</p>
+          </div>
+          <div class="actions">
+            <button id="demo">
+              <svg><use href="#eye" /></svg>预览示例</button
+            ><button id="saveSettings" class="primary">
+              <svg><use href="#save" /></svg>保存配置
+            </button>
+          </div>
+        </div>
+        <aside id="welcome" hidden>
+          <img src="/radar.svg" width="32" height="32" alt="" />
+          <div><strong>第一次使用？先读一份示例日报</strong>
+          <p>离线试读后搜索 000022，看看一条公告如何关联两只基金。填入自选会添加三只股票并开启近 7 天 PDF 提取。</p></div>
+          <button id="starter">填入示例自选</button>
+          <button id="startDemo" class="primary">试读日报</button>
+          <button class="plain" aria-label="关闭新手引导" id="skipIntro"><svg><use href="#close" /></svg></button>
+        </aside>
+        <div class="grid">
+          <section class="card">
+            <h2>
+              <svg><use href="#watch" /></svg>我的自选<span id="count"></span>
+            </h2>
+            <form id="addForm">
+              <div class="asset">
+                <select aria-label="标的类型" id="kind">
+                  <option value="stocks">沪深股票</option>
+                  <option value="funds">易方达基金</option>
+                  <option value="chinaamc">华夏基金</option>
+                  <option value="bosera">博时基金</option>
+                </select>
+                <input
+                  id="ticker"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="6"
+                  placeholder="输入 6 位股票代码"
+                  aria-label="证券代码"
+                />
+              </div>
+              <button class="light">
+                <svg><use href="#plus" /></svg>添加
+              </button>
+            </form>
+            <div id="assets"></div>
+            <p class="muted" id="sourceHint"></p>
+          </section>
+          <section class="card">
+            <h2>
+              <svg><use href="#spark" /></svg>解读方式
+            </h2>
+            <div id="models">
+              <button data-provider="rules">
+                <svg class="logo rules" viewBox="0 0 32 32">
+                  <rect
+                    x="5"
+                    y="3"
+                    width="22"
+                    height="26"
+                    rx="5"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                  <path d="M11 11h10m-10 5h10m-10 5h6" stroke="white" stroke-width="2.2" />
+                </svg>
+                <span>本地规则<small>无需 API Key</small></span>
+              </button>
+              <button data-provider="deepseek">
+                <svg class="logo" viewBox="0 0 36 36">
+                  <path
+                    stroke="none"
+                    fill="#407aff"
+                    d="M34 9c-2.5 0-4 .5-5 2.3C28 8.6 26 8 24 8.5c.3 3.3 1.8 5 4.2 5.6-.9 4.6-4.6 6-7.5 2.9C16.2 12.1 14 8 8.1 9.3c-5 1-7.5 6.2-5.8 11.7 1.6 5.3 8.1 8.8 15.5 7.1 3.3 1.6 5.5 1.3 7.2.7l-2.7-2.2c5.8-2 8.2-6.1 8.4-12.2C33.3 13.2 34 11 34 9ZM6 14c3-3 6.4 1 9.7 5.8l3.6 4.1C11 26 3 19.8 6 14Z"
+                  />
+                  <circle cx="13" cy="15.5" r="1.1" fill="white" stroke="none" />
+                </svg>
+                <span>DeepSeek<small>深度求索</small></span>
+              </button>
+              <button data-provider="qwen">
+                <svg class="logo" viewBox="0 0 36 36">
+                  <g stroke="#7854ee" stroke-width="3" fill="none">
+                    <path id="petal" d="m18 21-7-12 4-6h6l5 9-4 7" />
+                    <use href="#petal" transform="rotate(120 18 18)" />
+                    <use href="#petal" transform="rotate(240 18 18)" />
+                  </g>
+                </svg>
+                <span>通义千问<small>阿里云百炼</small></span>
+              </button>
+              <button data-provider="ollama">
+                <svg class="logo" viewBox="0 0 36 36">
+                  <g stroke="#232e3e" stroke-width="1.9">
+                    <path d="M8 31v-6C2 20 6 12 9 10L8 4q4-3 7 4h6q3-7 7-4l-1 6c4 3 6 10 1 15v6" />
+                    <ellipse cx="18" cy="22" rx="6.6" ry="5.3" />
+                    <path d="M12 15v1m12-1v1m-7 5h2m-1 0v2l-2 1m2-1 2 1" />
+                  </g>
+                </svg>
+                <span>Ollama<small>本地模型</small></span>
+              </button>
+            </div>
+            <div id="rulesInfo">
+              <div class="info">
+                <svg><use href="#protect" /></svg>
+                <div>
+                  <strong>在本机提取公告原句</strong>
+                  <p>
+                    按规则摘录关键内容，保留原文链接和核对提示。无需连接模型，也不会产生 API 费用。
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div id="aiSettings" hidden>
+              <label for="model">模型名称</label
+              ><input id="model" list="modelList" autocomplete="off" /><datalist
+                id="modelList"
+              ></datalist>
+              <div id="cloud">
+                <div class="keyLabel">
+                  <label for="apiKey">API Key</label
+                  ><a id="getKey" target="_blank" rel="noreferrer">获取密钥 ↗</a>
+                </div>
+                <div class="password">
+                  <input
+                    type="password"
+                    id="apiKey"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="1024"
+                  /><button id="reveal" class="plain" aria-label="显示密钥">
+                    <svg><use href="#eye" /></svg>
+                  </button>
+                </div>
+                <label class="agree"
+                  ><input type="checkbox" id="consent" /><span id="terms"></span
+                ></label>
+              </div>
+              <p id="local" class="muted">连接本机 127.0.0.1:11434，请先启动 Ollama 并下载模型。</p>
+              <p class="muted" id="bodyHint">
+                模型只处理有正文的公告。请开启下方 PDF 提取，或在日报中补充正文。
+              </p>
+              <div class="actions">
+                <button id="check">测试连接</button><small id="result" aria-live="polite"></small>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="card prefs">
+          <div>
+            <svg><use href="#clock" /></svg><strong>回看范围</strong>
+            <div class="seg" id="hours">
+              <button data-hours="24">24 小时</button><button data-hours="72">3 天</button
+              ><button data-hours="168">7 天</button>
+            </div>
+          </div>
+          <div>
+            <svg><use href="#paper" /></svg
+            ><label for="pdf"
+              ><strong>提取 PDF 正文</strong
+              ><small id="pdfInfo">每次最多 5 份，摘录标注原文页码</small></label
+            ><input type="checkbox" id="pdf" role="switch" />
+          </div>
+        </section>
+        <section class="card extras" aria-label="正文选项">
+          <label>
+            <input type="checkbox" id="issuerPdf" />
+            <span><strong>核对发行人官网</strong><small>开启 PDF 后，向中国银行和中信银行官网核对相关沪市公告。</small></span>
+          </label>
+          <label>
+            <input type="checkbox" id="ocr" />
+            <span><strong>本机识别扫描件</strong><small id="ocrInfo">无文字层时识别前 2 页，结果仅供核对，不发给模型。</small></span>
+          </label>
+        </section>
+        <section class="run">
+          <svg
+            class="art"
+            viewBox="0 0 560 120"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="sweep" x2="0" y2="1">
+                <stop stop-color="#4ae8c2" stop-opacity=".04" />
+                <stop offset="1" stop-color="#4ae8c2" stop-opacity=".48" />
+              </linearGradient>
+              <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="#70fad9" opacity=".18" />
+              </pattern>
+            </defs>
+            <rect width="560" height="120" fill="url(#dots)" />
+            <g stroke="#64e3ce" opacity=".32" stroke-width="1">
+              <circle cx="300" cy="100" r="42" />
+              <circle cx="300" cy="100" r="79" />
+              <circle cx="300" cy="100" r="116" />
+              <circle cx="300" cy="100" r="153" />
+              <path
+                d="M100 100h400M300 0v120M160 10l180 115M226 120 480 50"
+                stroke-dasharray="3 5"
+              />
+            </g>
+            <path d="M300 100 320-50Q405-40 440 38Z" fill="url(#sweep)" />
+            <path d="m300 100 140-62" stroke="#63ffda" stroke-width="1.5" />
+            <g fill="#7afadc">
+              <circle cx="300" cy="100" r="4" />
+              <circle cx="373" cy="68" r="3" />
+              <circle cx="260" cy="57" r="3" />
+              <circle cx="210" cy="84" r="2" />
+              <circle cx="399" cy="17" r="2" />
+              <circle cx="373" cy="68" r="8" opacity=".15" />
+              <circle cx="260" cy="57" r="8" opacity=".15" />
+            </g>
+          </svg>
+          <div>
+            <h2>生成公告日报</h2>
+            <p id="summary"></p>
+          </div>
+          <button id="generate">
+            保存并生成<svg><use href="#arrow" /></svg>
+          </button>
+        </section>
+      </section>
+      <section id="daily" hidden>
+        <div class="heading">
+          <div>
+            <h1 id="reportTitle">我的日报</h1>
+            <p id="caption"></p>
+          </div>
+          <div class="actions">
+            <button id="back">返回配置</button><button id="jsonDownload" hidden>导出 JSON</button
+            ><button class="primary" id="downloadReport">
+              <svg><use href="#download" /></svg>下载 Markdown
+            </button>
+          </div>
+        </div>
+        <div class="reader">
+          <aside class="card archive">
+            <div class="line"><h2>历史日报</h2><button id="refreshList" class="plain">刷新</button></div>
+            <input type="date" id="historyDay" aria-label="按报告日期筛选"/>
+            <div class="line"><small id="total"></small><button id="allDays" class="plain">全部日期</button></div>
+            <div id="timeline"></div>
+            <div class="line" id="pager"><button id="older">上一页</button><span id="pageNo"></span><button id="newer">下一页</button></div>
+          </aside>
+          <div class="reading">
+            <div id="filters" hidden>
+              <input type="search" id="query" placeholder="搜索公告标题、证券代码或基金代码" aria-label="搜索本期公告"/>
+              <label><input type="checkbox" id="pdfOnly"/>仅看 PDF 正文</label>
+              <span id="hits"></span>
+            </div>
+            <div id="content"></div>
+            <p id="noMatch" hidden>本期没有符合条件的公告，请尝试其他关键词。</p>
+          </div>
+        </div>
+      </section>
+      <section id="automatic" hidden>
+        <div class="heading">
+          <div><h1>定时与通知</h1><p>按北京时间生成日报，保存在这台电脑上。</p></div>
+          <div class="actions"><button id="refreshPlan">刷新状态</button><button id="savePlan" class="primary"><svg><use href="#save"/></svg>保存定时设置</button></div>
+        </div>
+        <div class="planGrid">
+          <div class="planMain">
+            <section class="card">
+              <div class="line"><h2><svg><use href="#clock"/></svg>定时生成</h2>
+              <label class="toggle"><input type="checkbox" id="enablePlan" role="switch" aria-label="启用定时生成"/></label></div>
+              <div class="timeRow">
+                <label>生成时间<input type="time" id="at" required value="08:00"/></label>
+                <label>重复频率<select id="weekdays"><option value="all">每天</option><option value="week">周一至周五</option></select></label>
+              </div>
+              <p>使用已保存的自选和回看范围。定时任务只用本地规则，手动生成仍按你选择的模型解读。</p>
+              <div id="watchSummary"></div>
+              <button class="plain" id="editWatch">前往雷达配置 →</button>
+            </section>
+            <section class="card">
+              <div class="line"><h2><svg><use href="#paper"/></svg>飞书群通知</h2>
+              <label class="toggle"><input type="checkbox" role="switch" id="notify" aria-label="启用飞书群通知"/></label></div>
+              <p>仅在定时任务发现新公告时通知。手动生成、预览和保存设置都不会发送消息。</p>
+              <div id="botFields" hidden>
+                <label>自定义机器人 Webhook<input type="password" maxlength="240" id="hook" autocomplete="off" spellcheck="false" placeholder="https://open.feishu.cn/open-apis/bot/…"/></label>
+                <p id="hookHint"></p>
+                <label class="accept"><input type="checkbox" id="notifyConsent"/>我确认群成员有权查看新公告数量、最多 3 条标题、原文链接和覆盖提示。</label>
+              </div>
+              <button id="previewMessage">预览示例消息</button>
+              <pre id="exampleMessage" hidden></pre>
+            </section>
+          </div>
+          <aside>
+            <section class="card" id="planStatus">
+              <div class="line"><strong>运行状态</strong><span id="planBadge"></span></div>
+              <small>下次生成 · 北京时间</small><strong id="due"></strong>
+              <p id="previous"></p>
+            </section>
+            <section class="card" id="planNotes">
+              <h2>运行条件</h2>
+              <p>请保持电脑唤醒、联网，且本机服务在运行。关闭浏览器标签页不影响生成。</p>
+              <p>当天错过时间会在服务恢复时补跑一次，不补往日。断网失败不会自动重试。周一至周五包含法定节假日。</p>
+              <p>修改已保存的自选或采集选项会暂停计划，请重新确认并保存定时设置。</p>
+              <button class="plain" id="openLatest">查看我的日报 →</button>
+            </section>
+          </aside>
+        </div>
+      </section>
+      <footer>FundRadar v0.1.0 Beta · 仅供信息核对，不构成投资建议 <button class="plain" id="quit">退出服务</button></footer>
+    </main>
+    <dialog id="manual">
+      <div class="line">
+        <h2>使用指南</h2>
+        <button id="dismiss" aria-label="关闭指南" class="plain">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <h3>1　添加自选</h3>
+      <p>
+        初始列表是示例，可删除。选择沪深股票（如 600036、000333）、易方达基金（如
+        110022）或华夏基金（如
+        000001）或博时基金（如 050001）。生成时会向对应站点查询代码。历史持仓不代表实时持仓。每个市场最多自动查 20 只股票。
+      </p>
+      <h3>2　选择解读方式</h3>
+      <p>
+        本地规则可直接用。选择云模型后，填写对应平台的 API Key
+        并确认授权。密钥只在当前页面使用，刷新后需重填，也可预设 DEEPSEEK_API_KEY 或
+        DASHSCOPE_API_KEY。测试连接仅发送一句虚构文本，可能计费。
+      </p>
+      <h3>3　生成并核对</h3>
+      <p>
+        可先预览离线示例。正式生成时，按需开启 PDF 提取。没有正文时只显示标题，可在真实日报补充授权
+        PDF 或 TXT 后重新生成。上传扫描件前先保存 OCR 选项。识别结果可能有误，务必核对原图。需要安装时，退出服务，在项目目录用 Windows 命令提示符运行 Start-FundRadar.cmd --ocr，或在 Linux 运行 sh Start-FundRadar.sh --ocr。
+      </p>
+      <h3>4　查看历史与设置定时任务</h3>
+      <p>进入「我的日报」按日期查看历史，筛选公告并导出整期报告。在「定时与通知」中选择时间，可先预览虚构消息。定时和推送默认关闭。</p>
+      <p>配置和日报保存在本机输出目录。默认使用 .fundradar/studio。只在你明确启用并授权后，定时任务才会发送飞书通知。</p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

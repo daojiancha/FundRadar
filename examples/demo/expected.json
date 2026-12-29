@@ -1,0 +1,10 @@
+{
+  "as_of":"2026-10-20T08:00:00+08:00",
+  "hours":24,
+  "input":7, "outside_window":2, "duplicate":1, "unmatched":1,
+  "ordered_ids":["a2","b1","a1"],
+  "direct":["a2","a1"],
+  "funds_by_event":{"a2":["F.000011"],"b1":["F.000011","F.000022"],"a1":["F.000011"]},
+  "overlap":{"SZ.000002":{"F.000011":"8.00","F.000022":"6.00"}},
+  "title_only":["a2","b1"]
+}

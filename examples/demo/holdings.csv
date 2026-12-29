@@ -1,0 +1,5 @@
+fund_id,period_end,disclosed_at,scope,stock_id,weight_pct,report_url
+F.000011,2026-06-30,2026-07-15T10:00:00+08:00,top10,SZ.000002,8.00,https://example.org/f11/q2
+F.000011,2026-06-30,2026-07-15T10:00:00+08:00,top10,SH.600001,4.00,https://example.org/f11/q2
+F.000022,2026-06-30,2026-07-18T09:00:00+08:00,top10,SZ.000002,6.00,https://example.org/f22/q2
+F.000011,2026-09-30,2026-10-25T09:00:00+08:00,top10,SH.600003,9.00,https://example.org/f11/q3

@@ -1,0 +1,9 @@
+{
+  "watch": {"stocks":["SH.688235"]},
+  "sources":[{
+    "kind":"rss",
+    "name":"百济神州 BeOne · 美国 SEC EDGAR（非沪市公告）",
+    "stock_id":"SH.688235",
+    "url":"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001651308&count=40&output=atom"
+  }]
+}

@@ -1,0 +1,6 @@
+{
+  "watch": {"stocks": ["SH.600036"], "funds": ["F.110022"]},
+  "sources": [{"kind": "sse_watch"}],
+  "sync_efunds": ["F.110022"],
+  "fetch_pdf": true
+}

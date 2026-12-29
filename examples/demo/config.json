@@ -1,0 +1,7 @@
+{
+  "watch": {"stocks": ["SH.600001"], "funds": ["F.000011","F.000022"]},
+  "holdings": "holdings.csv",
+  "sources": [{"kind":"jsonl","path":"notices.jsonl"}],
+  "ai": {"enabled":false},
+  "feishu": {"enabled":false}
+}

@@ -1,0 +1,7 @@
+{"id":"a1","stock_id":"SH.600001","published_at":"2026-10-19T09:00:00+08:00","title":"甲公司业绩预告","url":"https://example.org/a1","body":"公司发布业绩预告。预计净利润为100万元至120万元。"}
+{"id":"a1","stock_id":"SH.600001","published_at":"2026-10-19T09:00:00+08:00","title":"甲公司业绩预告","url":"https://example.org/a1","body":"公司发布业绩预告。预计净利润为100万元至120万元。"}
+{"id":"a2","stock_id":"SH.600001","published_at":"2026-10-20T07:20:00+08:00","title":"甲公司业绩预告更正公告","url":"https://example.org/a2"}
+{"id":"b1","stock_id":"SZ.000002","published_at":"2026-10-19T20:00:00+08:00","title":"乙公司收到监管问询函","url":"https://example.org/b1"}
+{"id":"c1","stock_id":"SH.600003","published_at":"2026-10-19T21:00:00+08:00","title":"丙公司董事会决议","url":"https://example.org/c1"}
+{"id":"d1","stock_id":"SH.600001","published_at":"2026-10-20T08:00:00+08:00","title":"窗口上界","url":"https://example.org/d1"}
+{"id":"e1","stock_id":"SH.600001","published_at":"2026-10-19T07:59:59+08:00","title":"窗口之前","url":"https://example.org/e1"}
