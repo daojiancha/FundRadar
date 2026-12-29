@@ -60,7 +60,7 @@ def build_index(config: Config, rows: list[Holding], as_of: datetime) -> Exposur
             warnings.append(f"{fund} 报告期末距今已超过 120 天")
         if any(r.observed for r in versions[latest]):
             warnings.append(
-                f"{fund} 期末 {latest[0]}，使用{'博时' if fund in config.sync_bosera else '华夏' if fund in config.sync_chinaamc else '易方达'}前十大持仓。{latest[1].astimezone(SHANGHAI):%Y-%m-%d %H:%M} 为本机首次观察时间，非官方披露时间"
+                f"{fund} 期末 {latest[0]}，使用{'博时' if fund in config.sync_bosera else '华夏' if fund in config.sync_chinaamc else '易方达' if fund in config.sync_efunds else '天天基金'}前十大持仓。{latest[1].astimezone(SHANGHAI):%Y-%m-%d %H:%M} 为本机首次观察时间，非官方披露时间"
             )
         # The whole snapshot replaces the previous one, including dropped stocks.
         for row in versions[latest]:

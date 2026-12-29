@@ -22,7 +22,9 @@ async def check():
                 cfg.read_text(encoding="utf-8")
             )
             assert all(tool in skill.read_text(encoding="utf-8") for tool in TOOLS)
-            entry = data[key]["fundradar"]
+            for part in key.split("."):
+                data = data[part]
+            entry = data["fundradar"]
             server = StdioServerParameters(
                 command=entry["command"], args=entry["args"], cwd=tmp
             )
@@ -48,6 +50,9 @@ async def check():
                     )
                     return result
 
+                assert (
+                    await invoke("ask_fundradar", question="基金 000022 持仓股公告")
+                )["total"] == 1
                 assert not (await invoke("get_source_status"))["partial"]
                 assert (await invoke("get_daily_report"))["total"] == 3
                 assert (await invoke("get_stock_announcements", stock_code="600001"))[
@@ -71,7 +76,7 @@ async def check():
                 ).isError
             change(name, base, [], remove=True)
             assert not skill.exists()
-            print(name, "OK - stdio x 6, invalid input rejected, uninstall")
+            print(name, "OK - stdio x 7, invalid input rejected, uninstall")
 
 
 async def main():

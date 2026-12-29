@@ -17,6 +17,7 @@ CLIENTS = {
     "workbuddy": (".workbuddy/mcp.json", ".workbuddy/skills", "mcpServers"),
     "claude": (".mcp.json", ".claude/skills", "mcpServers"),
     "vscode": (".vscode/mcp.json", ".github/skills", "servers"),
+    "openclaw": (".openclaw/openclaw.json", ".openclaw/skills", "mcp.servers"),
 }
 PROJECT = {"claude", "vscode"}
 
@@ -61,9 +62,13 @@ def merge(client, original, entry, remove):
             json.loads(text, object_pairs_hook=unique) if original is not None else {}
         )
     )
-    if not isinstance(data, dict) or not isinstance(data.setdefault(key, {}), dict):
-        raise TypeError("Invalid MCP configuration")
-    entries = data[key]
+    entries = data
+    for part in key.split("."):
+        if not isinstance(entries, dict) or not isinstance(
+            entries.setdefault(part, {}), dict
+        ):
+            raise TypeError("Invalid MCP configuration")
+        entries = entries[part]
     if "fundradar" in entries:
         if entries["fundradar"] != entry:
             raise ValueError(
@@ -107,7 +112,7 @@ def change(client, base, options, *, remove=False, dry_run=False, codex_home=Non
     }
     if client == "codex":
         entry["tool_timeout_sec"] = 120
-        if "--live" in options:
+        if "--live" in options or "--on-demand" in options:
             entry["env_vars"] = [
                 "HTTPS_PROXY",
                 "HTTP_PROXY",
@@ -162,11 +167,13 @@ def main():
                     return
                 args.project = Path(project)
             print(
-                "1 虚构演示（默认）  2 本机最近日报  3 联网查一只股票  4 联网查一只基金"
+                "1 虚构演示（默认）  2 本机最近日报  3 联网查一只股票  4 联网查一只基金  5 按需联网（对话中换代码）"
             )
             print("客户端可能将结果交给云模型。联网会向公开来源查询所选代码。")
             mode = input("选择数据模式 / Data mode: ").strip() or "1"
-            if mode == "2":
+            if mode == "5":
+                args.on_demand = True
+            elif mode == "2":
                 args.local = Path(".fundradar/studio")
             elif mode in ("3", "4"):
                 args.live = True
@@ -194,6 +201,10 @@ def main():
         options = []
         if radar.root:
             options = ["--local", str(radar.root)]
+        if radar.on_demand:
+            options = ["--on-demand", "--hours", str(radar.hours)]
+            if args.pdf:
+                options.append("--pdf")
         if radar.live:
             options = ["--live", "--hours", str(args.hours)]
             for flag in ("stock", "efunds", "chinaamc", "bosera"):

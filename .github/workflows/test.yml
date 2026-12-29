@@ -54,7 +54,7 @@ jobs:
           $env:UV_OFFLINE = '1'
           .\Start-FundRadar.cmd --check
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Exercise agent installers and all six tools over stdio
+      - name: Exercise agent installers and all seven tools over stdio
         shell: pwsh
         run: |
           Set-Location (Join-Path $env:RUNNER_TEMP '持仓雷达 test')

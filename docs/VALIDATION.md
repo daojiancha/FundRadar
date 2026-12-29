@@ -1,6 +1,29 @@
-# FundRadar v0.2.0 Beta 验证记录
+# FundRadar v0.3.0 Beta 验证记录
 
-## Agent 接入
+## 客户端实测
+
+2026-12-29 在隔离的 Linux x86_64 环境测试。没有使用个人账户或外部付费模型。以下结果仅对应所列版本、配置和样例。
+
+| 客户端 | 实测结果 | 边界 |
+|---|---|---|
+| WorkBuddy 5.11.8.45417984 | 官网 Linux x64 deb 按官方 SHA-256 校验后启动至登录页。将随包 codebuddy-lite-wb.mjs 的 CODEBUDDY_CONFIG_DIR 指向安装器生成的 .workbuddy 目录，mcp get fundradar 返回 Connected。另用仅记录方法名与工具名的测试转发器确认 initialize、tools/list 和全部七个工具 | 随包 CLI 单独运行时默认目录不同。未登录桌面版，未验证其自动加载技能、模型选工具或对话回答 |
+| OpenClaw 2026.12.23，Node 24.24.0 | 原生 mcp probe 返回 7 项工具，skills info 返回 eligible。另用 openclaw agent --local 与本机测试端点，依次触发 tool_search 和 dispatch_action，实际调用 ask_fundradar，收到 SZ.000002 和 6.00% | 测试端点按脚本选择工具，未评估真实模型理解能力。安装 OpenClaw 时需保留平台原生依赖 |
+| Codex CLI 0.172.0-alpha.2 | App Server 同一按需会话连续查询基金 161725 和股票 000333，按 event_id 回查美的集团 PDF 第 1 页 | 直接调用 MCP，未发起模型推理 |
+| Claude Code、Cursor、VS Code | 按配置启动 stdio 进程并使用 MCP Python SDK 逐项调用 | 本版未用这三款原生客户端测试 |
+
+## 复测
+
+先按[安装指南](AGENT_SETUP.md)安装 uv。以下首条命令在临时目录内安装和卸载六种配置，验证每个客户端配置下的七个工具、虚构数据和非法参数拒绝。后两条为可选检查，要求已安装对应的可信客户端，并将其可执行程序和兼容的 node 加入 PATH。WorkBuddy 示例路径请按官方安装目录调整。检查程序建立临时用户目录，第三方客户端仍可能按自身策略请求网络。
+
+```sh
+uv run --frozen python -I tools/check_agent.py
+uv run --frozen python -I tools/check_native.py --openclaw
+uv run --frozen python -I tools/check_native.py --workbuddy-cli /opt/WorkBuddy/resources/app.asar.unpacked/cli/dist/codebuddy-lite-wb.mjs
+```
+
+[GitHub Actions](https://github.com/daojiancha/FundRadar/actions/workflows/test.yml) 在 Windows 和 Linux 启动应用、运行菜单和协议测试。Linux 同时执行 pytest、Ruff、样例校验和离线演示。容器构建手动触发。原生客户端和真实来源抽样独立于 CI。
+
+## v0.2.0 Beta 历史记录
 
 - Linux 隔离目录下用 Codex CLI 0.172.0-alpha.2 的 App Server 发现技能并直接调用全部六个 MCP 工具。未发起付费模型对话。Claude Code 2.1.63 的 `claude mcp list` 检查显示已连接。
 - 2026-12-29 北京时间，用 Codex 查询 SH.601998 与 SZ.000333 过去 168 小时的公开公告，返回 3 条，含深市公告 PDF 第 1 页的文本证据。另一次查询 F.050001 获得 2026-09-30 期末前十持仓和 13 条关联公告，时间限制内仅覆盖 8 只股票。计数为单次抽样，不能据此推断长期覆盖率。

@@ -1,19 +1,39 @@
 <p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
 <h1 align="center">FundRadar · 持仓雷达</h1>
 <p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
-<p align="center">v0.2.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
+<p align="center">v0.3.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
 <p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.2.0-beta.zip"><b>下载 v0.2.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.3.0-beta.zip"><b>下载 v0.3.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
 
-## 在 Agent 里使用
+## 在 Agent 里问一句
 
-下载并解压源码，Windows 双击 **Install-Agent.cmd**，Linux 安装 uv 后运行 `sh Install-Agent.sh`。选择 Codex、Cursor、WorkBuddy、Claude Code 或 VS Code，回车先试虚构数据。重启客户端后问「用 FundRadar 查演示基金 000022 关联的公告，列出原文和报告期」。
+![虚构演示。用 FundRadar 把 000022 的历史持仓与乙公司的问询公告关联起来](docs/agent-demo.svg)
 
-[安装、真实数据与卸载](docs/AGENT_SETUP.md) · [六项只读工具的验证范围](docs/VALIDATION.md) · [Agent Skill](skills/fundradar/SKILL.md)
+1. 下载上方源码并完整解压。Windows 双击 **Install-Agent.cmd**，Linux 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后运行 `sh Install-Agent.sh`。
+2. 选择 Codex、Cursor、WorkBuddy、Claude Code、VS Code 或 OpenClaw。回车使用虚构演示，选 **5** 可在对话中切换沪深 A 股和基金代码。
+3. 重启客户端，允许 FundRadar 的只读工具，在新对话中试问。
 
-![虚构示例演示。试读日报，输入 000022，查看一条问询公告关联的两只基金](docs/demo.gif)
+| 想核对什么 | 可以这样问 |
+|---|---|
+| 虚构演示 | 基金 000022 的持仓公司发了什么公告？ |
+| 股票公告 · 按需联网 | 股票 000333 最近七天有哪些公告？请附原文。 |
+| 历史持仓 · 按需联网 | 基金 161725 的前十大持仓和报告期是什么？ |
+| 间接关联 · 按需联网 | 基金 161725 持仓股最近三天有哪些公告？ |
+
+只想试一次？在源码目录运行 `uv run --frozen fundradar-mcp --ask "基金 000022 的持仓公司发了什么公告？"`。图中是这次虚构查询的结果示意。安装完成后演示无需网络。
+
+按需模式每次处理一个六位代码。沪深公告来自交易所，基金按公开持仓表核对，仅关联其中可验证的沪深 A 股。无可核对数据时会标明缺失。宿主可能将查询结果发给模型并计费。
+
+[安装与卸载](docs/AGENT_SETUP.md) · [验证范围](docs/VALIDATION.md) · [Agent Skill](skills/fundradar/SKILL.md) · [来源边界](docs/DATA_SOURCES.md)
+
+<details>
+<summary>查看本机日报界面演示</summary>
+
+![试读虚构日报，输入 000022，查看一条问询公告关联的两只基金](docs/demo.gif)
+
+</details>
 
 ## 第一次运行
 

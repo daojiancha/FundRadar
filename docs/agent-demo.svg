@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 1080 460" role="img" aria-labelledby="title desc">
+  <title id="title">FundRadar 虚构演示</title>
+  <desc id="desc">询问基金 000022 的关联公告，按历史持仓查到乙公司的问询函。只有标题，无法判断正文。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#112a3d"/><stop offset="1" stop-color="#071b26"/></linearGradient>
+    <linearGradient id="ray"><stop stop-color="#53e3b2" stop-opacity="0"/><stop offset="1" stop-color="#53e3b2" stop-opacity=".25"/></linearGradient>
+    <style>
+      text{font-family:Inter,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#f5fafb}
+      .meta{fill:#adc5d3;font-size:19px}.mint{fill:#75e6c0}.mono{font-family:ui-monospace,"DejaVu Sans Mono",monospace}
+      .sweep{transform-origin:871px 242px;animation:spin 9s linear infinite}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){.sweep{animation:none}}
+    </style>
+  </defs>
+  <rect width="1080" height="460" rx="24" fill="url(#bg)"/>
+  <g transform="translate(42 29)">
+    <circle cx="15" cy="15" r="14" fill="none" stroke="#75e6c0" stroke-width="2"/>
+    <circle cx="15" cy="15" r="6" fill="none" stroke="#75e6c0" stroke-width="2"/>
+    <path d="M15 15L27 3" stroke="#75e6c0" stroke-width="3"/>
+    <text x="43" y="23" font-size="23" font-weight="700">FundRadar</text>
+    <text class="meta mono" x="198" y="22">/ ask_fundradar</text>
+  </g>
+  <rect x="902" y="24" width="136" height="40" rx="20" fill="#1c403e"/>
+  <text class="mint" x="970" y="51" text-anchor="middle" font-size="20">虚构演示</text>
+  <path d="M43 85H1037" stroke="#335263"/>
+  <text x="43" y="143" font-size="32" font-weight="600">基金 000022 的持仓公司发了什么公告？</text>
+  <text x="44" y="206" class="meta">找到 1 条关联公告　·　2026-10-19</text>
+  <text x="43" y="256" font-size="35" font-weight="700">乙公司收到监管问询函</text>
+  <rect x="427" y="222" width="102" height="41" rx="9" fill="#423932"/>
+  <text x="478" y="250" font-size="21" text-anchor="middle" style="fill:#ffd293">仅标题</text>
+  <text x="44" y="312" font-size="23">乙公司占该基金净值的 <tspan class="mint" font-weight="700">6.00%</tspan></text>
+  <text x="44" y="352" class="meta">报告期末 2026-06-30　·　历史披露不代表实时仓位</text>
+  <path d="M43 385H1037" stroke="#335263"/>
+  <text x="44" y="429" font-size="21" class="mint">下一步　核对问询事项、回复期限和后续公告。</text>
+  <text x="1036" y="428" text-anchor="end" class="meta mono">example.org/b1</text>
+  <g stroke="#27505d" fill="none">
+    <circle cx="871" cy="242" r="132"/><circle cx="871" cy="242" r="92"/><circle cx="871" cy="242" r="52"/>
+    <path d="M725 242H1017M871 103V376" stroke-dasharray="3 5"/>
+  </g>
+  <path class="sweep" d="M871 242L871 110A132 132 0 0 1 1003 242Z" fill="url(#ray)"/>
+  <path d="M802 285L939 192" stroke="#75e6c0" stroke-width="2" stroke-dasharray="6 6"/>
+  <g fill="#75e6c0" stroke="#245d55" stroke-width="6"><circle cx="802" cy="285" r="10"/><circle cx="939" cy="192" r="10"/></g>
+  <text x="802" y="327" font-size="22" font-weight="600" text-anchor="middle">基金 000022</text>
+  <text x="939" y="164" class="mono mint" text-anchor="middle" font-size="22">SZ.000002</text>
+</svg>
