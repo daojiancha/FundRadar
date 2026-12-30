@@ -1,29 +1,21 @@
-<p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
-<h1 align="center">FundRadar · 持仓雷达</h1>
-<p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
-<p align="center">v0.6.0 Beta　·　Windows x64 / Linux x86_64　·　<a href="LICENSE">MITNC-1.0</a>　·　<a href="https://github.com/daojiancha">@daojiancha</a></p>
-<p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.6.0-beta.zip"><b>下载 v0.6.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+# <img src="fundradar/web/radar.svg" width="34" alt=""> FundRadar · 持仓雷达
 
-FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
+**公司发了公告，和我买的基金有什么关系？** FundRadar 用基金披露的历史持仓匹配沪深公告，列出命中原因、报告期和原文链接。本机试读无需注册、券商账号或模型密钥。
 
-> **许可变更**　v0.6.0 Beta 起采用 [MITNC-1.0](LICENSE)，源码可见。第 2 条排除 Anthropic, PBC 等主体，未被排除的用户可依条款商用。此前按 MIT 发布的版本保留原许可。[独立用户的工具选择与使用边界](docs/LICENSING.md)
+**[下载 v0.6.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.6.0-beta.zip)**　·　[看 22 秒演示](docs/monitor-demo.mp4)　·　[直接读示例](examples/demo/report.example.md)　·　[国内 Agent 接入](docs/CHINA_AGENTS.md)　·　[English](README.en.md)
 
-[参与社区](docs/COMMUNITY.md)　·　[引用项目](CITATION.cff)　·　[反馈 Agent 兼容性](https://github.com/daojiancha/FundRadar/issues/new?template=agent.md)
+[![虚构查询示例。基金 000022 的二季报显示乙公司占净值 6%，因此关联到一条问询公告。只有标题，无法判断正文。点击阅读完整示例。](docs/agent-demo.svg)](examples/demo/report.example.md)
 
-**[观看 22 秒演示](docs/monitor-demo.mp4)**　·　[组合与监控指南](docs/MONITOR.md)　·　[版本验证记录](docs/VALIDATION.md)
-
-| 想知道什么 | 在哪里查 |
+| 想怎么试 | 下载解压后这样做 |
 |---|---|
-| 最近两季，哪些股票进入或退出前十？ | 问 Agent「基金 161725 最近两个季度重仓股变化」，或在网页基金行点击「两季变化」 |
-| 今天新看到哪些公告？ | 在日报勾选「仅看新增」，或用本机模式的 `get_new_announcements` |
-| 能否保存多套自选并每天监控？ | 将代码存为本机组合，载入一组后保存配置，再确认定时计划。可保持服务运行或使用 `fundradar monitor` |
+| **在浏览器看日报** | Windows x64 双击 `Start-FundRadar.cmd`，Linux x86_64 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后运行 `sh Start-FundRadar.sh`。点「预览示例」，搜索 `000022`。 |
+| **在 Agent 里提问** | Windows 双击 `Install-Agent.cmd`，Linux 运行 `sh Install-Agent.sh`。选择 WorkBuddy 等客户端，回车使用虚构数据。重启后问上图的问题。[其他客户端配置](docs/CHINA_AGENTS.md) |
+
+首次安装需联网。历史披露可能滞后，结果仅供核对。由 [@daojiancha](https://github.com/daojiancha) 维护，源码按 [MITNC-1.0](docs/LICENSING.md) 提供，含 Anthropic 排除条款。
 
 ## 在 Agent 里问一句
 
-![虚构演示。用 FundRadar 把 000022 的历史持仓与乙公司的问询公告关联起来](docs/agent-demo.svg)
-
-**一行安装 Skill 和 MCP**　先装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端，核对[版本脚本](tools/install.py)后在终端执行。旧版用户请先查看[升级步骤](docs/AGENT_SETUP.md)。默认虚构演示，以下示例显式允许按需联网查询公开站点。
+**一行安装 Skill 和 MCP**　先装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端，核对[版本脚本](https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/tools/install.py)后在终端执行。旧版用户请先查看[升级步骤](docs/AGENT_SETUP.md)。默认虚构演示，以下示例显式允许按需联网查询公开站点。
 
 ```sh
 uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.6.0-beta/tools/install.py codex --on-demand
@@ -59,6 +51,16 @@ uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/F
 ![试读虚构日报，输入 000022，查看一条问询公告关联的两只基金](docs/demo.gif)
 
 </details>
+
+## 日报还能查什么
+
+| 想知道什么 | 在哪里查 |
+|---|---|
+| 最近两季，哪些股票进入或退出前十？ | 问 Agent「基金 161725 最近两个季度重仓股变化」，或在网页基金行点击「两季变化」 |
+| 今天新看到哪些公告？ | 在日报勾选「仅看新增」，或用本机模式的 `get_new_announcements` |
+| 能否保存多套自选并每天监控？ | 将代码存为本机组合，载入一组后保存配置，再确认定时计划。可保持服务运行或使用 `fundradar monitor` |
+
+[组合与监控指南](docs/MONITOR.md) · [使用指南](docs/GUIDE.md)
 
 ## 第一次运行
 
@@ -104,6 +106,10 @@ uv run --offline --frozen fundradar demo --out .fundradar/demo
 ```
 
 ## 参与开发
+
+[参与社区](docs/COMMUNITY.md)　·　[引用项目](CITATION.cff)　·　[反馈 Agent 兼容性](https://github.com/daojiancha/FundRadar/issues/new?template=agent.md) · [CI](https://github.com/daojiancha/FundRadar/actions/workflows/test.yml) · [版本说明](CHANGELOG.md)
+
+> **许可变更**　v0.6.0 Beta 起采用 [MITNC-1.0](LICENSE)，源码可见。第 2 条排除 Anthropic, PBC 等主体，未被排除的用户可依条款商用。此前按 MIT 发布的版本保留原许可。[独立用户的工具选择与使用边界](docs/LICENSING.md)
 
 欢迎提交最小虚构样例，特别是错误关联、重复公告和来源变更。优先修复安装与数据质量问题。详见[贡献指南](CONTRIBUTING.md)、[验证记录](docs/VALIDATION.md)和[安全说明](SECURITY.md)。
 

@@ -33,3 +33,11 @@ FundRadar links Shanghai and Shenzhen company announcements to disclosed fund ho
 Open the [fictional report](../examples/demo/report.example.md) and look for fund 000022. One notice should match through an indirect holding. The source only supplies a title. If your result differs, [report the steps](https://github.com/daojiancha/FundRadar/issues/new/choose) using fictional identifiers and a redacted error. For third-party clients, distinguish a successful connection from a verified model call.
 
 Maintained by [daojiancha](https://github.com/daojiancha). Source available under [MITNC-1.0](../LICENSE), with the Anthropic exclusion in Section 2. See [licensing and citation](LICENSING.md) before redistributing.
+
+## 分享到抖音和小红书
+
+**抖音短视频**　建议题目「没加自选，为什么日报里有它？」。开场展示虚构的乙公司问询函，接着在示例里搜索 000022，展示报告期末和 6% 的历史权重，最后点出证据只有标题。结束时请观众试着找到报告期和披露日。用大字标注「虚构演示」，不展示个人账户和真实持仓。
+
+**小红书图文**　建议题目「基金日报里的公告从哪来？」。依次展示问题、搜索过程、持仓出处、证据缺口和试读方法。正文可写「我做了个本机小工具，把基金披露的持仓表和公告放在一起看。示例里，乙公司没在自选列表，却出现在 000022 的二季报里。那是当时的持仓，今天是否还持有要等更新的披露。你看公告时，先找报告期还是公告日期？」
+
+分享前检查平台对财经内容、创作者资质、站外引流和 AI 生成内容标识的现行要求。仅演示软件与虚构数据，避免个股推荐和收益承诺。项目名称为 FundRadar 持仓雷达，作者为 daojiancha。请按[许可说明](LICENSING.md)准确标注版本，准备分发技能时先看[国内 Agent 指南](CHINA_AGENTS.md)。

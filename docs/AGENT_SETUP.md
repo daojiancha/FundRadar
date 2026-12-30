@@ -1,5 +1,7 @@
 # 在 Agent 中使用 FundRadar
 
+[国内客户端配置、上传格式与市场许可](CHINA_AGENTS.md) · [中英文分享指南](COMMUNITY.md)
+
 **安装前核对许可**　v0.6.0 Beta 使用 [MITNC-1.0](../LICENSE)。第 2 条排除 Anthropic, PBC 等主体。保留 Claude Code 适配，独立用户请按第 2(c) 条核对使用目的、文件传输和服务端留存。客户端支持列表只说明技术兼容性。[许可说明](LICENSING.md)
 
 新版安装器会在 SKILL.md 同目录写入 LICENSE。手动复制或打包 Skill 时请同时保留这两个文件。内容冲突时安装器会停止，修改过的文件请先人工核对。新版许可仅适用于新版副本，旧版继续适用原许可。
