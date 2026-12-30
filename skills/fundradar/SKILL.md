@@ -2,7 +2,7 @@
 name: fundradar
 slug: fundradar
 displayName: FundRadar 持仓雷达
-version: 0.5.0-beta
+version: 0.5.1-beta
 license: MIT
 summary: 按中文名查沪深公告、基金已披露持仓与多基金重仓重合度，附原文和报告期。
 description: 核对沪深 A 股公告、基金历史披露持仓、关联公司的公告和 PDF 证据。Use FundRadar for Chinese A-share disclosures, fund holdings and source-backed daily digests.
@@ -30,4 +30,4 @@ description: 核对沪深 A 股公告、基金历史披露持仓、关联公司�
 
 ## 依赖与授权
 
-需要本机 FundRadar MCP v0.5.0。仅导入本技能不会安装服务。请用户自行核对并按 https://github.com/daojiancha/FundRadar/blob/v0.5.0-beta/docs/AGENT_SETUP.md 安装。联网模式会把标的代码发给相应公开站点。不要自动下载或执行安装命令。
+需要本机 FundRadar MCP v0.5.1。仅导入本技能不会安装服务。请用户自行核对并按 https://github.com/daojiancha/FundRadar/blob/v0.5.1-beta/docs/AGENT_SETUP.md 安装。联网模式会把标的代码发给相应公开站点。不要自动下载或执行安装命令。

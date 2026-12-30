@@ -1,4 +1,4 @@
-# FundRadar v0.5.0 Beta 使用指南
+# FundRadar v0.5.1 Beta 使用指南
 
 查看[组合保存、通用基金、两季对比和免网页监控](MONITOR.md)。
 

@@ -1,9 +1,9 @@
 <p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
 <h1 align="center">FundRadar · 持仓雷达</h1>
 <p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
-<p align="center">v0.5.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
+<p align="center">v0.5.1 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
 <p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.0-beta.zip"><b>下载 v0.5.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.1-beta.zip"><b>下载 v0.5.1 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
 
@@ -22,7 +22,7 @@ FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起�
 **一行安装 Skill 和 MCP**　先装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端，核对[版本脚本](tools/install.py)后在终端执行。旧版用户先用原安装器卸载。默认虚构演示，以下示例显式允许按需联网查询公开站点。
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.0-beta/tools/install.py codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.1-beta/tools/install.py codex --on-demand
 ```
 
 把 `codex` 换成 `workbuddy`、`openclaw`、`cursor`、`claude --project .` 或 `vscode --project .`。重启客户端后提问。去掉 `--on-demand` 可用虚构数据验证。

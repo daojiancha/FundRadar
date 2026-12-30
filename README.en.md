@@ -1,8 +1,8 @@
 <p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
 <h1 align="center">FundRadar</h1>
 <p align="center"><strong>Which company announcements relate to the funds I follow?</strong></p>
-<p align="center">v0.5.0 Beta · Windows x64 / Linux x86_64 · MIT · <a href="README.md">中文</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.0-beta.zip"><b>Download v0.5.0 Beta source</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center">v0.5.1 Beta · Windows x64 / Linux x86_64 · MIT · <a href="README.md">中文</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.1-beta.zip"><b>Download v0.5.1 Beta source</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar matches Shanghai and Shenzhen announcements against your watchlist and historical fund disclosures. A Chinese-language report shows why each notice matched, when the position was reported and where to check the original. Local rules work without an API key or a brokerage account.
 
@@ -17,7 +17,7 @@ Save up to 20 local watchlists. Load one, save your configuration and confirm a 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, close your client and review the [tagged installer](tools/install.py). Remove any older entry with its original installer before upgrading. This example enables public network queries. Omit `--on-demand` for the fictional demo.
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.0-beta/tools/install.py codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.1-beta/tools/install.py codex --on-demand
 ```
 
 Replace `codex` with `workbuddy`, `openclaw`, `cursor`, `claude --project .` or `vscode --project .`. Restart the client. Try “美的集团最近七天有哪些公告？” or “比较基金510300和510310的重仓股重合度”. Partial names return candidates. The comparison covers visible same-period positions across two to five funds. Missing or inconsistent data yields null metrics.

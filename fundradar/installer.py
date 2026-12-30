@@ -1,6 +1,7 @@
 """Install in a persistent Python environment. Never edit unrelated MCP entries."""
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -70,7 +71,10 @@ def merge(client, original, entry, remove):
             raise TypeError("Invalid MCP configuration")
         entries = entries[part]
     if "fundradar" in entries:
-        if entries["fundradar"] != entry:
+        current = entries["fundradar"]
+        if client == "workbuddy" and isinstance(current, dict):
+            current = {"type": "stdio", **current}
+        if current != entry:
             raise ValueError(
                 "FundRadar entry differs. Remove it with the original runtime and options first."
             )
@@ -119,24 +123,43 @@ def change(client, base, options, *, remove=False, dry_run=False, codex_home=Non
                 "NO_PROXY",
                 "SSL_CERT_FILE",
             ]
-    if client == "vscode":
+    if client in ("vscode", "workbuddy"):
         entry["type"] = "stdio"
     before = config.read_bytes() if config.exists() else None
     previous = skill.read_bytes() if skill.exists() else None
     payload = skill_bytes()
-    if previous not in (None, payload):
+    original = before
+    # WorkBuddy rewrites v0.5.0 entries after first connection. Only migrate the
+    # exact tagged skill, managed runtime, and otherwise identical arguments.
+    if (
+        client == "workbuddy"
+        and previous
+        and before
+        and hashlib.sha256(previous).hexdigest()
+        == "45e8b5077978d16bbe7391752502a8b306bb2aed03f957ffa5240571a9dd5850"
+    ):
+        agents = base / ".fundradar" / "agents"
+        suffix = Path(sys.executable).relative_to(agents / "v0.5.1-beta")
+        if suffix not in (
+            Path("runtime/bin/python"),
+            Path("runtime/Scripts/python.exe"),
+        ):
+            raise ValueError("Unrecognized WorkBuddy runtime")
+        old = entry | {"command": str(agents / "v0.5.0-beta" / suffix)}
+        before = merge(client, before, old, True)
+    elif previous not in (None, payload):
         raise ValueError("Existing SKILL.md differs")
     updated = merge(client, before, entry, remove)
     desired = None if remove else payload
     if not dry_run:
-        if before != updated:
+        if original != updated:
             atomic_write(config, updated)
         try:
             if previous != desired:
                 atomic_write(skill, desired)
         except OSError:
-            if before != updated:
-                atomic_write(config, before)
+            if original != updated:
+                atomic_write(config, original)
             raise
     return config, skill
 

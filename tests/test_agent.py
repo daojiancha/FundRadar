@@ -184,3 +184,68 @@ def test_symlink_outside_project_is_rejected(tmp_path):
     with pytest.raises(ValueError):
         installer.change("cursor", project, [])
     assert not list(external.iterdir())
+
+
+def test_workbuddy_stores_explicit_transport(tmp_path):
+    cfg, skill = installer.change("workbuddy", tmp_path, [])
+    data = json.loads(cfg.read_bytes())
+    assert data["mcpServers"]["fundradar"]["type"] == "stdio"
+    data["disabledMcpServers"] = ["other"]
+    cfg.write_text(json.dumps(data))
+    installer.change("workbuddy", tmp_path, [])
+    installer.change("workbuddy", tmp_path, [], remove=True)
+    assert json.loads(cfg.read_bytes()) == {
+        "mcpServers": {},
+        "disabledMcpServers": ["other"],
+    }
+    assert not skill.exists()
+
+
+@pytest.mark.parametrize("transport", [True, False])
+def test_workbuddy_tagged_upgrade(tmp_path, monkeypatch, transport):
+    opts = ["--on-demand", "--hours", "168"]
+
+    def runtime(v):
+        return str(
+            tmp_path / ".fundradar" / "agents" / v / "runtime" / "bin" / "python"
+        )
+
+    monkeypatch.setattr(installer.sys, "executable", runtime("v0.5.0-beta"))
+    cfg, skill = installer.change("workbuddy", tmp_path, opts)
+    skill.write_bytes(skill.read_bytes().replace(b"0.5.1", b"0.5.0"))
+    data = json.loads(cfg.read_bytes())
+    entry = data["mcpServers"]["fundradar"]
+    if transport:
+        entry["type"] = "stdio"
+    else:
+        entry.pop("type", None)
+    data["disabledMcpServers"] = []
+    cfg.write_text(json.dumps(data))
+    monkeypatch.setattr(installer.sys, "executable", runtime("v0.5.1-beta"))
+    with pytest.raises(ValueError):
+        installer.change("workbuddy", tmp_path, [])
+    installer.change("workbuddy", tmp_path, opts)
+    assert json.loads(cfg.read_bytes())["mcpServers"]["fundradar"][
+        "command"
+    ] == runtime("v0.5.1-beta")
+    installer.change("workbuddy", tmp_path, opts, remove=True)
+    assert not skill.exists()
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("type", "http"),
+        ("command", "custom"),
+        ("args", ["custom"]),
+        ("env", {"test": "test"}),
+    ],
+)
+def test_workbuddy_preserves_user_edits(tmp_path, field, value):
+    cfg, skill = installer.change("workbuddy", tmp_path, [])
+    data = json.loads(cfg.read_bytes())
+    data["mcpServers"]["fundradar"][field] = value
+    cfg.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        installer.change("workbuddy", tmp_path, [], remove=True)
+    assert skill.exists() and json.loads(cfg.read_bytes()) == data
