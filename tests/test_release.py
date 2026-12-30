@@ -94,7 +94,7 @@ def test_beta_platforms_and_assets():
     assert "workflow_dispatch" in workflow and "build_desktop" not in workflow
     for name in ["README.md", "README.en.md", "CHANGELOG.md"]:
         doc = (ROOT / name).read_text()
-        assert "v0.3.0" in doc and "Beta" in doc
+        assert "v0.4.0" in doc and "Beta" in doc
         assert "FundRadar-M7" not in doc and "Start-FundRadar.command" not in doc
     assert (ROOT / "docs/demo.gif").read_bytes().startswith(b"GIF89a")
     for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:
@@ -113,3 +113,19 @@ def test_public_demo_matches_quickstart():
     assert len(r.events) == 3 and len(matching) == 1
     assert not matching[0].direct
     assert sorted(h.weight_pct for h in matching[0].holdings) == [6, 8]
+
+
+def test_bootstrap_archive_validation():
+    import runpy
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    import pytest
+
+    install = runpy.run_path(str(ROOT / "tools/install.py"))
+    for entry in ["fundradar/../a.py", "fundradar/wrong.py", "fundradar/bad\\path.py"]:
+        buf = BytesIO()
+        with ZipFile(buf, "w") as z:
+            z.writestr(install["PREFIX"] + entry, b"fake")
+        with pytest.raises(ValueError):
+            install["verified_files"](buf.getvalue())

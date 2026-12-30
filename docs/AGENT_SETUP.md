@@ -1,6 +1,26 @@
 # 在 Agent 中使用 FundRadar
 
-**准备**　下载 [v0.3.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.3.0-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
+## 通过固定版本脚本安装
+
+Windows x64 或 Linux x86_64 先安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端。已有安装请先用原来的安装器移除原条目。请先审阅[安装脚本](../tools/install.py)。终端执行远程脚本意味着信任对应版本及其发布者。
+
+```sh
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.4.0-beta/tools/install.py codex --on-demand
+```
+
+可将 `codex` 替换为 `cursor`、`openclaw`、`workbuddy`、`claude --project .` 或 `vscode --project .`，后两种在目标项目目录执行。重启客户端，按提示允许本地服务。去掉 `--on-demand` 即为虚构演示。加 `--dry-run` 只预览客户端配置变更，首次仍会准备运行环境。
+
+首次安装需访问 GitHub、Python 和 PyPI 下载站。安装器校验运行所需文件的组合 SHA-256，用 uv.lock 构建独立环境，保存在 `~/.fundradar/agents/v0.4.0-beta/`。它不会随下载缓存清理而删除。需要保留底层 Python 解释器。同版本重复安装复用此环境。卸载时在客户端名称前加 `remove`，保留原模式与项目参数，例如
+
+```sh
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.4.0-beta/tools/install.py remove codex --on-demand
+```
+
+这会保留其他客户端共用的运行环境。确认所有客户端已移除后可自行清理该版本目录。中断后若提示 installing 已存在，确认没有安装进程再清理版本目录中的空 installing 目录。
+
+## 从 ZIP 安装
+
+**准备**　下载 [v0.4.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.4.0-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
 
 **升级**　先在原目录用旧版安装器卸载对应客户端条目，再安装新版。不要删除日报。卸载和安装都建议先退出客户端。
 
@@ -34,7 +54,7 @@ openclaw skills info fundradar
 openclaw mcp probe fundradar --json
 ```
 
-预计看到 Skill 可用和 7 项工具。若发现 `native child reaping is unavailable`，请确认 OpenClaw 安装包含平台对应的原生可选依赖。保留客户端工具审批策略。
+预计看到 Skill 可用和 9 项工具。若发现 `native child reaping is unavailable`，请确认 OpenClaw 安装包含平台对应的原生可选依赖。保留客户端工具审批策略。
 
 ## 按需查询
 
@@ -47,9 +67,21 @@ uv run --frozen fundradar-mcp --on-demand --ask "基金 161725 关联公司近�
 uv run --frozen fundradar-mcp --on-demand --pdf --ask "SH.601998 近 72 小时的公告"
 ```
 
-- 每次一个六位代码，保留前导零。注明股票或基金，支持 SH.、SZ.、F.、ETF 和 LOF。只有 000001 时无法区分股票与基金，应先澄清。参数是简短中文问题，按规则识别类型、持仓或公告和滚动窗口。暂不支持仅凭名称检索、任意历史日期、行情和交易。
+### 名称与重合度
+
+```sh
+uv run --frozen fundradar-mcp --on-demand --ask "美的集团最近七天有哪些公告？"
+uv run --frozen fundradar-mcp --on-demand --ask "基金招商中证白酒的持仓"
+uv run --frozen fundradar-mcp --on-demand --ask "比较基金510300和510310的重仓股重合度"
+uv run --frozen fundradar-mcp --ask "比较基金000011和000022的重仓股重合度"
+```
+
+- 演示与按需模式可用 `search_securities(keyword, kind)`。kind 可选 stock、fund、all。支持简称或完整名称，忽略空格、括号、连字符和大小写。请核对 A/C 等份额。唯一精确匹配才会自动代入。遇到 needs_selection 先确认候选；source_unavailable 时请按代码查询。没有匹配时返回 not_found。
+- `compare_fund_holdings(fund_codes)` 接收 2 至 5 个不重复的六位基金代码，按两两组合给出结果。共同股票数除以并集数为 Jaccard 相似度。每只共同股票取两只基金各自权重中较小的一个，再求和得到重合权重。虚构例子中两只基金共享乙公司，权重分别为 8% 与 6%，相似度 50%，重合权重 6%。
+- 比较只反映同一期末、来源可见的股票明细，按需模式最多每只基金 10 行。报告期不同、缺失或跳过明细对应的指标为 null。检查各基金的 stale 和来源链接。相似度 100% 仅代表样本股票集合相同。归档日报无法还原完整明细，不提供比较。固定联网模式仅用配置内的持仓。
+- 单只标的每次一个六位代码，保留前导零。注明股票或基金，支持 SH.、SZ.、F.、ETF 和 LOF。只有 000001 时无法区分股票与基金，应先澄清。参数是简短中文问题，按规则识别类型、持仓或公告和滚动窗口。暂不支持任意历史日期、行情和交易。
 - 股票覆盖沪市 6 开头、深市 00 或 30 开头的 A 股。基金可直接按代码尝试查询公开股票持仓，按需模式不限于三家管理人。货币基金、无股票明细、跨市场和无有效快照时可能缺失。持仓股公告指上市公司公告，不含基金自身公告。
-- 持仓查询只访问持仓页。公告查询可向交易所发送持仓股代码。一次最多核对 10 个股票条目，约 50 秒预算。进程内最多保留 8 组结果，每组 5 分钟。可用返回的 event_id 在同一会话回查证据。日报读取最近一组公告查询，刚查完持仓时须先查关联公告。
+- 按代码查询持仓只访问持仓页。公告查询可向交易所发送持仓股代码。一次最多核对 10 个股票条目，约 50 秒预算。进程内最多保留 8 组结果，每组 5 分钟。可用返回的 event_id 在同一会话回查证据。日报读取最近一组公告查询，刚查完持仓时须先查关联公告。
 - `skipped_holdings` 表示跳过的明细数量，`stale_holdings` 提示报告期末已超过 120 天。没有股票表或来源校验失败会列出缺失基金。请将本机观察时间与基金公司的正式披露时间分开。
 
 ## 数据和权限
@@ -95,4 +127,4 @@ uv run --frozen fundradar-mcp --query get_source_status
 uv run --frozen python -I tools/check_agent.py
 ```
 
-第二条命令在临时目录安装并移除六组配置，用 MCP SDK 启动实际进程并核对七个工具，不会修改个人客户端。若离线演示正常但联网失败，请核对代理、证书、宿主超时和原站状态。Codex 联网配置只列出需要继承的网络环境变量名，不保存代理值。
+第二条命令在临时目录安装并移除六组配置，用 MCP SDK 启动实际进程并核对九个工具，不会修改个人客户端。若离线演示正常但联网失败，请核对代理、证书、宿主超时和原站状态。Codex 联网配置只列出需要继承的网络环境变量名，不保存代理值。

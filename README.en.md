@@ -1,8 +1,8 @@
 <p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
 <h1 align="center">FundRadar</h1>
 <p align="center"><strong>Which company announcements relate to the funds I follow?</strong></p>
-<p align="center">v0.3.0 Beta · Windows x64 / Linux x86_64 · MIT · <a href="README.md">中文</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.3.0-beta.zip"><b>Download v0.3.0 Beta source</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center">v0.4.0 Beta · Windows x64 / Linux x86_64 · MIT · <a href="README.md">中文</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.4.0-beta.zip"><b>Download v0.4.0 Beta source</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar matches Shanghai and Shenzhen announcements against your watchlist and historical fund disclosures. A Chinese-language report shows why each notice matched, when the position was reported and where to check the original. Local rules work without an API key or a brokerage account.
 
@@ -10,7 +10,15 @@ FundRadar matches Shanghai and Shenzhen announcements against your watchlist and
 
 ![Illustrated result of the fictional FundRadar query](docs/agent-demo.svg)
 
-Select mode **5** to change codes between questions. Try `uv run --frozen fundradar-mcp --on-demand --ask "基金 161725 的持仓股最近三天有哪些公告？"` from the source directory. One Chinese question can specify one six-digit fund or mainland Shanghai/Shenzhen A-share code. Fund coverage depends on a verifiable public holdings table. The default is an offline fictional demo.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, close your client and review the [tagged installer](tools/install.py). Remove any older entry with its original installer before upgrading. This example enables public network queries. Omit `--on-demand` for the fictional demo.
+
+```sh
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.4.0-beta/tools/install.py codex --on-demand
+```
+
+Replace `codex` with `workbuddy`, `openclaw`, `cursor`, `claude --project .` or `vscode --project .`. Restart the client. Try “美的集团最近七天有哪些公告？” or “比较基金510300和510310的重仓股重合度”. Partial names return candidates. The comparison covers visible same-period positions across two to five funds. Missing or inconsistent data yields null metrics.
+
+Using the menu instead? Select mode **5** to change codes between questions. Try `uv run --frozen fundradar-mcp --on-demand --ask "基金 161725 的持仓股最近三天有哪些公告？"` from the source directory. One Chinese question can specify one six-digit fund or mainland Shanghai/Shenzhen A-share code. Fund coverage depends on a verifiable public holdings table. The default is an offline fictional demo.
 
 
 Extract the source and launch **Install-Agent.cmd** on Windows or `sh Install-Agent.sh` with uv on Linux. Select Codex, Cursor, WorkBuddy, Claude Code, VS Code or OpenClaw, then press Enter for fictional data. Restart and ask “Use FundRadar to find announcements linked to demo fund 000022 and cite the disclosures.” See the [installation guide](docs/AGENT_SETUP.md) for data access, uninstall steps and verification scope. Your agent may send tool results to a hosted model.

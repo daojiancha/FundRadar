@@ -20,3 +20,7 @@ uv run --offline --frozen python tools/check_launch.py
 新增来源请说明时间口径、允许访问方式、限频、失败和空结果的区别。用模拟响应覆盖缺字段、过期、重复、更正和不可用情况。保持网络调用与真实机器人投递关闭。前端改动请测试窄屏和首次启动。仅维护 Windows x64 与 Linux x86_64 两条源码路径。原生启动自检见[使用指南](docs/GUIDE.md)。
 
 Describe timestamps, permitted access, request limits and failure behavior. Use mocked responses for provider changes. Never send live messages in tests. Include narrow-screen and first-run checks for UI changes. State which platforms you actually tested.
+
+## 运行文件变更
+
+单行安装器在构建前校验版本内的运行文件，摘要覆盖 fundradar、examples/demo、技能、许可证、pyproject.toml 和 uv.lock。修改这些内容时请先检查并暂存预期文件。运行 `python -I tools/check_install.py "$(git write-tree)" --print-digest` 获取暂存内容的组合 SHA-256，核对改动后更新 tools/install.py 的 DIGEST。提交后执行 `python -I tools/check_install.py`。请勿复用已发布的标签。

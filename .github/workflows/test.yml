@@ -27,6 +27,7 @@ jobs:
       - run: uv run --offline --frozen fundradar demo --out .fundradar/demo
       - run: sh Start-FundRadar.sh --check
       - run: .fundradar/runtime/bin/python -I tools/check_agent.py
+      - run: python -I tools/check_install.py
       - name: Install through the Linux menu with isolated settings
         run: |
           export CODEX_HOME="$RUNNER_TEMP/codex-test"
@@ -54,11 +55,19 @@ jobs:
           $env:UV_OFFLINE = '1'
           .\Start-FundRadar.cmd --check
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Exercise agent installers and all seven tools over stdio
+      - name: Exercise agent installers and all nine tools over stdio
         shell: pwsh
         run: |
           Set-Location (Join-Path $env:RUNNER_TEMP '持仓雷达 test')
           .\.fundradar\runtime\Scripts\python.exe -I tools\check_agent.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify pinned source and persistent Agent installation
+        shell: pwsh
+        run: |
+          $base = Join-Path $env:RUNNER_TEMP '持仓雷达 test'
+          $env:PATH = "$base\.fundradar\bootstrap\uv-0.13.9.data\scripts;$env:PATH"
+          $env:UV_PYTHON_INSTALL_DIR = uv python dir
+          & "$base\.fundradar\runtime\Scripts\python.exe" -I tools\check_install.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Install through the Windows menu with isolated settings
         shell: pwsh

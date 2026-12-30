@@ -53,6 +53,13 @@ async def check():
                 assert (
                     await invoke("ask_fundradar", question="基金 000022 持仓股公告")
                 )["total"] == 1
+                assert (await invoke("search_securities", keyword="乙公司"))[
+                    "status"
+                ] == "matched"
+                comparison = await invoke(
+                    "compare_fund_holdings", fund_codes=["000011", "000022"]
+                )
+                assert comparison["pairs"][0]["overlap_weight_pct"] == "6.00"
                 assert not (await invoke("get_source_status"))["partial"]
                 assert (await invoke("get_daily_report"))["total"] == 3
                 assert (await invoke("get_stock_announcements", stock_code="600001"))[
@@ -76,7 +83,7 @@ async def check():
                 ).isError
             change(name, base, [], remove=True)
             assert not skill.exists()
-            print(name, "OK - stdio x 7, invalid input rejected, uninstall")
+            print(name, "OK - stdio x 9, invalid input rejected, uninstall")
 
 
 async def main():
