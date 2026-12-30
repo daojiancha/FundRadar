@@ -125,7 +125,9 @@ def main(args):
     if args[0] != "remove":
         args = ["install", *args]
     python = ensure_runtime(Path.home())
-    return subprocess.call([python, "-I", "-m", "fundradar.installer", *args])
+    return subprocess.call(
+        [python, "-I", "-X", "utf8", "-m", "fundradar.installer", *args]
+    )
 
 
 if __name__ == "__main__":
