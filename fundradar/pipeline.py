@@ -13,6 +13,7 @@ from .history import compare
 from .holdings import build_index, read_holdings
 from .ledger import deliver
 from .models import SHANGHAI, Config, ExposureIndex, Holding, JsonlConfig, Report, utc
+from .monitor import publish
 from .notices import read_jsonl
 from .portfolio import refresh
 from .report import build_report, save
@@ -26,6 +27,7 @@ def demo(path: Path, as_of: datetime = DEMO_TIME, hours: int = 24) -> Report:
     if (
         config.ai.enabled
         or config.feishu.enabled
+        or config.sync_public
         or config.sync_bosera
         or config.sync_chinaamc
         or config.sync_efunds
@@ -72,7 +74,7 @@ async def run(
             return 3, save(report, out, diagnostic=True)
         partial = code == 2
         compare(report, out)
-        folder = save(report, out)
+        folder = publish(report, out, path) if as_of is None else save(report, out)
         if notify and not await deliver(
             report, path, out, folder, bool(partial), webhook_url=webhook_url
         ):

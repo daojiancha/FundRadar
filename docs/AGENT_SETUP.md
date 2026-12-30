@@ -5,22 +5,22 @@
 Windows x64 或 Linux x86_64 先安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端。已有安装请先用原来的安装器移除原条目。请先审阅[安装脚本](../tools/install.py)。终端执行远程脚本意味着信任对应版本及其发布者。
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.4.0-beta/tools/install.py codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.0-beta/tools/install.py codex --on-demand
 ```
 
 可将 `codex` 替换为 `cursor`、`openclaw`、`workbuddy`、`claude --project .` 或 `vscode --project .`，后两种在目标项目目录执行。重启客户端，按提示允许本地服务。去掉 `--on-demand` 即为虚构演示。加 `--dry-run` 只预览客户端配置变更，首次仍会准备运行环境。
 
-首次安装需访问 GitHub、Python 和 PyPI 下载站。安装器校验运行所需文件的组合 SHA-256，用 uv.lock 构建独立环境，保存在 `~/.fundradar/agents/v0.4.0-beta/`。它不会随下载缓存清理而删除。需要保留底层 Python 解释器。同版本重复安装复用此环境。卸载时在客户端名称前加 `remove`，保留原模式与项目参数，例如
+首次安装需访问 GitHub、Python 和 PyPI 下载站。安装器校验运行所需文件的组合 SHA-256，用 uv.lock 构建独立环境，保存在 `~/.fundradar/agents/v0.5.0-beta/`。它不会随下载缓存清理而删除。需要保留底层 Python 解释器。同版本重复安装复用此环境。卸载时在客户端名称前加 `remove`，保留原模式与项目参数，例如
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.4.0-beta/tools/install.py remove codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.0-beta/tools/install.py remove codex --on-demand
 ```
 
 这会保留其他客户端共用的运行环境。确认所有客户端已移除后可自行清理该版本目录。中断后若提示 installing 已存在，确认没有安装进程再清理版本目录中的空 installing 目录。
 
 ## 从 ZIP 安装
 
-**准备**　下载 [v0.4.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.4.0-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
+**准备**　下载 [v0.5.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.0-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
 
 **升级**　先在原目录用旧版安装器卸载对应客户端条目，再安装新版。不要删除日报。卸载和安装都建议先退出客户端。
 
@@ -54,7 +54,19 @@ openclaw skills info fundradar
 openclaw mcp probe fundradar --json
 ```
 
-预计看到 Skill 可用和 9 项工具。若发现 `native child reaping is unavailable`，请确认 OpenClaw 安装包含平台对应的原生可选依赖。保留客户端工具审批策略。
+预计看到 Skill 可用和 11 项工具。若发现 `native child reaping is unavailable`，请确认 OpenClaw 安装包含平台对应的原生可选依赖。保留客户端工具审批策略。
+
+## 读取新增与比较两季
+
+当前共有 11 个只读工具。两种模式分开授权。要获取本机新增公告，先按[监控指南](MONITOR.md)运行采集，再在同一目录用安装菜单的模式 2，或在终端指定已生成的日报目录。要跨季度比较，请用模式 5。下面的命令只查询一次，不修改客户端配置。
+
+```sh
+uv run --frozen fundradar-mcp --local .fundradar/studio --query get_new_announcements
+uv run --frozen fundradar-mcp --on-demand --ask "基金161725最近两个季度重仓股变化"
+uv run --frozen fundradar-mcp --query get_fund_changes --args '{"fund_code":"000011"}'
+```
+
+最后一条使用虚构演示。季度查询需要六位基金代码，名称可先通过 search_securities 确认。固定自选和本机快照模式不会为此联网。get_new_announcements 读取最近一期报告，始终核对 as_of、partial 和来源。无法使用历史标记时返回 untracked。
 
 ## 按需查询
 
@@ -127,4 +139,4 @@ uv run --frozen fundradar-mcp --query get_source_status
 uv run --frozen python -I tools/check_agent.py
 ```
 
-第二条命令在临时目录安装并移除六组配置，用 MCP SDK 启动实际进程并核对九个工具，不会修改个人客户端。若离线演示正常但联网失败，请核对代理、证书、宿主超时和原站状态。Codex 联网配置只列出需要继承的网络环境变量名，不保存代理值。
+第二条命令在临时目录安装并移除六组配置，用 MCP SDK 启动实际进程并核对11 个工具，不会修改个人客户端。若离线演示正常但联网失败，请核对代理、证书、宿主超时和原站状态。Codex 联网配置只列出需要继承的网络环境变量名，不保存代理值。

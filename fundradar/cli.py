@@ -34,6 +34,9 @@ def main() -> int:
     command.add_argument("--config", type=Path, default=bundled_config())
     command.add_argument("--as-of", type=datetime.fromisoformat, default=DEMO_TIME)
     command.add_argument("--hours", type=int, default=24)
+    monitor = sub.add_parser("monitor", help="按已授权的本地计划监控，无需启动网页")
+    monitor.add_argument("--out", type=Path, default=Path(".fundradar/studio"))
+    monitor.add_argument("--once", action="store_true", help="只检查一次到期任务")
     daily = sub.add_parser("run", help="按配置采集公告并生成本地日报")
     daily.add_argument("--config", type=Path, required=True)
     daily.add_argument("--out", type=Path, default=Path(".fundradar"))
@@ -50,6 +53,33 @@ def main() -> int:
     resolve.add_argument("--status", choices=["sent", "failed"], required=True)
     args = parser.parse_args()
     try:
+        if args.command == "monitor":
+            from .models import SHANGHAI
+            from .schedule import Scheduler
+
+            scheduler = Scheduler(args.out)
+            now = datetime.now(SHANGHAI)
+            state = scheduler.status(now)
+            if not state["plan"]["enabled"] or state["paused"]:
+                raise ValueError("请先在网页保存自选并确认启用定时计划")
+            if state["missing_hook"]:
+                print("飞书地址不可用，仅保存本机日报", file=sys.stderr)
+            if args.once:
+                scheduler.tick(now)
+                latest = scheduler.status(now)["last"]
+                changed = latest and latest != state["last"]
+                print(latest["result"] if changed else "本次无到期任务")
+                if changed:
+                    return {"success": 0, "partial": 2, "outage": 3}.get(
+                        latest["result"], 1
+                    )
+                return 0
+            print("正在监控，按 Ctrl+C 退出", flush=True)
+            try:
+                scheduler.loop()
+            except KeyboardInterrupt:
+                scheduler.stop.set()
+            return 0
         if args.command == "ui":
             from .studio import serve
 

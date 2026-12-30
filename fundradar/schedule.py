@@ -85,7 +85,11 @@ class Scheduler:
             return None, ""
         cfg = Settings.load(self.config).config()
         cfg.ai = AIOptions()
-        return cfg, _hash(cfg.model_dump_json())
+        return cfg, _hash(
+            cfg.model_dump_json(
+                exclude={"sync_public"} if not cfg.sync_public else set()
+            )
+        )
 
     def _endpoint(self, state):
         for value in (self._hook, os.getenv("FUNDRADAR_FEISHU_URL", "")):

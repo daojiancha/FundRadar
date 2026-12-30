@@ -974,3 +974,23 @@ summary {
   #daily .actions button { font-size: 13px; padding: 8px; }
   #skipIntro { padding: 2px !important; }
 }
+
+.groups { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.groupRow { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.groupRow input, .groupRow select { flex: 1; min-width: 0; }
+.groupRow button { flex-shrink: 0; }
+.groups .muted { font-size: 12px; }
+.row .quarterButton { width: auto; font-size: 12px; color: var(--green); }
+#quarterPanel { width: min(590px, 96vw); }
+#quarterBody { overflow-x: auto; }
+#quarterBody table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+#quarterBody td, #quarterBody th { padding: 10px 4px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+#quarterBody th:first-child, #quarterBody td:first-child { text-align: left; }
+#quarterBody a { color: var(--green); }
+.quarterStats { display: flex; justify-content: space-around; background: var(--mint); color: var(--green); border-radius: 10px; padding: 14px 0; margin: 16px 0; text-align: center; font-size: 13px; }
+.quarterStats strong { font-size: 24px; display: block; margin-top: 4px; }
+@media (max-width: 530px) {
+  #quarterPanel { padding: 14px; }
+  #quarterBody table { font-size: 12px; }
+  .row:has(.quarterButton) { gap: 6px; flex-wrap: wrap; }
+}

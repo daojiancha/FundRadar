@@ -2,7 +2,7 @@
 name: fundradar
 slug: fundradar
 displayName: FundRadar 持仓雷达
-version: 0.4.0-beta
+version: 0.5.0-beta
 license: MIT
 summary: 按中文名查沪深公告、基金已披露持仓与多基金重仓重合度，附原文和报告期。
 description: 核对沪深 A 股公告、基金历史披露持仓、关联公司的公告和 PDF 证据。Use FundRadar for Chinese A-share disclosures, fund holdings and source-backed daily digests.
@@ -22,6 +22,12 @@ description: 核对沪深 A 股公告、基金历史披露持仓、关联公司�
 - 先确认 2 至 5 个不同的六位基金代码，再调用 compare_fund_holdings(fund_codes)，例如「比较基金510300和510310的重仓股重合度」。在 demo 用 000011 和 000022。local 无法比较。
 - 按 pairs 逐对说明同一期末的共同股票数量、jaccard_pct（交集数除以并集数）、overlap_weight_pct（各共同股票两者较小权重之和），附 funds 中的日期和来源。仅代表可见明细。reason 非空或指标为 null 时说清缺失原因，不填零。stale 为 true 时提示数据滞后。
 
+## 两季变化与本机增量
+
+- 在 on_demand 模式用 get_fund_changes(fund_code) 查询最近相邻两季前十股票。也可问「基金161725最近两个季度重仓股变化」。demo 模式仅用虚构 000011。列出 periods、来源链接、进入和退出名单的股票。只对 retained 解读 delta_pp（百分点）。空权重不填零，不推断交易。partial 时说明数据不足。
+- 在 local 模式用 get_new_announcements 查询最新日报相对本机历史首次记录的公告。首次运行可包含全部窗口命中。untracked 表示旧日报或历史回放没有标记。核对报告时间、来源和缺失项。不能把首次记录当成公告发布日期或飞书已送达。
+- 本技能只读。组合和定时由用户在本机网页配置。不要代替用户启用推送或将其自选发送给外部服务。
+
 ## 依赖与授权
 
-需要本机 FundRadar MCP v0.4.0。仅导入本技能不会安装服务。请用户自行核对并按 https://github.com/daojiancha/FundRadar/blob/v0.4.0-beta/docs/AGENT_SETUP.md 安装。联网模式会把标的代码发给相应公开站点。不要自动下载或执行安装命令。
+需要本机 FundRadar MCP v0.5.0。仅导入本技能不会安装服务。请用户自行核对并按 https://github.com/daojiancha/FundRadar/blob/v0.5.0-beta/docs/AGENT_SETUP.md 安装。联网模式会把标的代码发给相应公开站点。不要自动下载或执行安装命令。

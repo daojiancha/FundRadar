@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="csrf" content="__CSRF__" />
     <link rel="icon" href="/radar.svg" type="image/svg+xml" />
-    <title>FundRadar · 持仓雷达 · v0.4.0 Beta</title>
+    <title>FundRadar · 持仓雷达 · v0.5.0 Beta</title>
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
   </head>
@@ -106,6 +106,7 @@
               <div class="asset">
                 <select aria-label="标的类型" id="kind">
                   <option value="stocks">沪深股票</option>
+                  <option value="public">基金 · 通用</option>
                   <option value="funds">易方达基金</option>
                   <option value="chinaamc">华夏基金</option>
                   <option value="bosera">博时基金</option>
@@ -125,6 +126,12 @@
             </form>
             <div id="assets"></div>
             <p class="muted" id="sourceHint"></p>
+            <div class="groups">
+              <div class="line"><strong>本机组合</strong><button class="plain" id="quarterDemo">试读两季变化 →</button></div>
+              <div class="groupRow"><input id="groupName" placeholder="组合名，如 消费观察" maxlength="24" aria-label="组合名"/><button id="storeGroup">保存为组合</button></div>
+              <div class="groupRow" id="groupList" hidden><select id="groupChoice" aria-label="选择组合"></select><button id="useGroup">载入</button><button id="dropGroup" class="plain">删除</button></div>
+              <p class="muted">组合只保存代码和来源。载入后点「保存配置」才会切换监控范围。</p>
+            </div>
           </section>
           <section class="card">
             <h2>
@@ -323,6 +330,7 @@
             <div id="filters" hidden>
               <input type="search" id="query" placeholder="搜索公告标题、证券代码或基金代码" aria-label="搜索本期公告"/>
               <label><input type="checkbox" id="pdfOnly"/>仅看 PDF 正文</label>
+              <label id="freshFilter"><input type="checkbox" id="freshOnly"/>仅看新增</label>
               <span id="hits"></span>
             </div>
             <div id="content"></div>
@@ -370,15 +378,19 @@
             <section class="card" id="planNotes">
               <h2>运行条件</h2>
               <p>请保持电脑唤醒、联网，且本机服务在运行。关闭浏览器标签页不影响生成。</p>
-              <p>当天错过时间会在服务恢复时补跑一次，不补往日。断网失败不会自动重试。周一至周五包含法定节假日。</p>
+              <p>也可在源码目录运行 uv run --frozen fundradar monitor，无需打开网页。当天错过时间会在服务恢复时补跑一次，不补往日。断网失败不会自动重试。周一至周五包含法定节假日。</p>
               <p>修改已保存的自选或采集选项会暂停计划，请重新确认并保存定时设置。</p>
               <button class="plain" id="openLatest">查看我的日报 →</button>
             </section>
           </aside>
         </div>
       </section>
-      <footer>FundRadar v0.4.0 Beta · 仅供信息核对，不构成投资建议 <button class="plain" id="quit">退出服务</button></footer>
+      <footer>FundRadar v0.5.0 Beta · 仅供信息核对，不构成投资建议 <button class="plain" id="quit">退出服务</button></footer>
     </main>
+    <dialog id="quarterPanel" aria-labelledby="quarterTitle">
+      <div class="line"><h2 id="quarterTitle">重仓股变化</h2><button id="quarterClose">关闭</button></div>
+      <div id="quarterBody"></div>
+    </dialog>
     <dialog id="manual">
       <div class="line">
         <h2>使用指南</h2>

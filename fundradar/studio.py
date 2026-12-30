@@ -4,6 +4,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import secrets
 from contextlib import nullcontext
 from datetime import datetime
@@ -32,6 +33,7 @@ class Settings(Model):
     stocks: list[StockId] = Field(
         default_factory=lambda: ["SH.600519", "SH.600036", "SH.601318"], max_length=20
     )
+    public: list[FundId] = Field(default_factory=list, max_length=5)
     bosera: list[FundId] = Field(default_factory=list, max_length=5)
     chinaamc: list[FundId] = Field(default_factory=list, max_length=5)
     funds: list[FundId] = Field(default_factory=list, max_length=5)
@@ -60,10 +62,12 @@ class Settings(Model):
             raise ValueError("可视化模式支持沪深 A 股")
         return Config(
             watch=Watch(
-                stocks=self.stocks, funds=self.funds + self.chinaamc + self.bosera
+                stocks=self.stocks,
+                funds=self.funds + self.chinaamc + self.bosera + self.public,
             ),
             sync_efunds=self.funds,
             sync_chinaamc=self.chinaamc,
+            sync_public=self.public,
             sync_bosera=self.bosera,
             sources=[{"kind": "sse_watch"}, {"kind": "szse_watch"}],
             ocr=self.ocr,
@@ -82,6 +86,7 @@ class Settings(Model):
             stocks=cfg.watch.stocks,
             funds=cfg.sync_efunds,
             chinaamc=cfg.sync_chinaamc,
+            public=cfg.sync_public,
             bosera=cfg.sync_bosera,
             ocr=cfg.ocr,
             issuer_pdf=cfg.issuer_pdf,
@@ -91,6 +96,31 @@ class Settings(Model):
             model=cfg.ai.model if cfg.ai.enabled else "",
             consent=cfg.ai.allow_remote,
         )
+
+
+ASSETS = {"stocks", "funds", "public", "chinaamc", "bosera"}
+
+
+def _profile_name(name):
+    if (
+        not isinstance(name, str)
+        or not re.fullmatch(r"[A-Za-z0-9一-鿿][A-Za-z0-9一-鿿 _-]{0,23}", name)
+        or name.strip() != name
+    ):
+        raise Feedback(
+            "组合名请使用 1 至 24 位中文、字母或数字，可包含空格、横线和下划线"
+        )
+    return name
+
+
+def _profiles(path):
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_bytes())
+    return {
+        _profile_name(k): Settings.model_validate(v).model_dump(include=ASSETS)
+        for k, v in data.items()
+    }
 
 
 class Feedback(ValueError):
@@ -150,13 +180,38 @@ async def execute(root: Path, action: str, payload: dict, scheduler=None) -> dic
             }:
                 raise Feedback(str(exc)) from None
             raise Feedback("请检查定时设置") from None
+    if action == "quarters":
+        from .quarters import query
+
+        if payload.get("demo") is True:
+            return await query(payload.get("fund_code"), "demo")
+        if payload.get("network") is not True:
+            raise Feedback("请先确认联网查询")
+        return await query(payload.get("fund_code"), "on_demand")
     if action == "preview_digest":
         from .ledger import digest
 
         return {"text": digest(demo(bundled_config()).events, False)}
     path = root / "config.json"
+    profiles_path = root / "profiles.json"
+    if action in ("profile_save", "profile_delete"):
+        name = _profile_name(payload.get("name"))
+        profiles = _profiles(profiles_path)
+        if action == "profile_save":
+            if name in profiles or len(profiles) >= 20:
+                raise Feedback("组合已存在或已达到 20 个组合，请使用新名称或移除旧组合")
+            preset = Settings.model_validate(payload["settings"])
+            preset.config()
+            profiles[name] = preset.model_dump(include=ASSETS)
+        elif name in profiles:
+            del profiles[name]
+        else:
+            raise Feedback("找不到组合，请刷新页面")
+        write_json(profiles_path, json.dumps(profiles, ensure_ascii=False))
+        return {"profiles": profiles}
     if action == "load":
         return {
+            "profiles": _profiles(profiles_path),
             "settings": Settings.load(path).model_dump(),
             "first": not path.exists() and not (root / "welcome.done").exists(),
             "ocr_ready": ocr_ready(),

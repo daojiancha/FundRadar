@@ -11,10 +11,10 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-TAG = "v0.4.0-beta"
+TAG = "v0.5.0-beta"
 PREFIX = "FundRadar-" + TAG[1:] + "/"
 URL = "https://github.com/daojiancha/FundRadar/archive/refs/tags/" + TAG + ".zip"
-DIGEST = "00d779557ef43111f6ceacb9b7988b77b486fe327d10596271373bafd8302889"
+DIGEST = "39710c3e29a85339295208928573bfd0a1f9ab2c4ffc25e4292936a3aa6523a2"
 MAX = 12 * 1024 * 1024
 
 

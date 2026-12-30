@@ -75,7 +75,7 @@ function summary() {
   $("summary").textContent =
     state.stocks.length +
     " 只股票 · " +
-    (state.funds.length + state.chinaamc.length + state.bosera.length) +
+    (state.funds.length + state.chinaamc.length + state.bosera.length + state.public.length) +
     " 只基金　/　近 " +
     span +
     "　/　" +
@@ -88,12 +88,12 @@ function summary() {
 function drawList() {
   const box = $("assets");
   box.replaceChildren();
-  for (const kind of ["stocks", "funds", "chinaamc", "bosera"]) {
+  for (const kind of ["stocks", "public", "funds", "chinaamc", "bosera"]) {
     state[kind].forEach((id) => {
       const line = element("div", undefined, "row");
       const fund = kind !== "stocks";
       const sz = id.startsWith("SZ.");
-      const manager = {funds:"易方达基金", chinaamc:"华夏基金", bosera:"博时基金"}[kind];
+      const manager = {public:"天天基金", funds:"易方达基金", chinaamc:"华夏基金", bosera:"博时基金"}[kind];
       const name = kind === "bosera" ? (id === "F.050001" ? "博时价值增长" : manager) :
         kind === "chinaamc" && id === "F.000001"
           ? "华夏成长混合"
@@ -116,6 +116,11 @@ function drawList() {
         state[kind] = state[kind].filter((v) => v !== id);
         drawList();
       };
+      if (fund) {
+        const changes = element("button", "两季变化", "plain quarterButton");
+        changes.onclick = () => showChanges(id.slice(-6), false);
+        line.append(changes);
+      }
       line.append(remove);
       box.append(line);
     });
@@ -124,14 +129,15 @@ function drawList() {
   if (!box.childElementCount)
     box.append(element("p", "还没有自选，输入代码添加第一只股票或基金。", "muted"));
   $("sourceHint").textContent =
-    state.funds.length + state.chinaamc.length + state.bosera.length
+    state.funds.length + state.chinaamc.length + state.bosera.length + state.public.length
       ? "生成时同步基金前十大持仓，匹配其中的沪深公告。"
-      : "支持沪深 A 股、易方达、华夏和博时基金。生成时自动同步持仓。";
+      : "支持沪深 A 股。通用基金通过天天基金核对沪深前十持仓。";
   summary();
 }
 $("kind").onchange = () => {
   $("ticker").placeholder = {
     stocks: "输入 6 位股票代码",
+    public: "通用代码，如 161725",
     funds: "易方达代码，如 110022",
     chinaamc: "华夏代码，如 000001",
     bosera: "博时代码，如 050001",
@@ -149,7 +155,7 @@ $("addForm").onsubmit = (e) => {
       true,
     );
   const id = (stock ? (code.startsWith("6") ? "SH." : "SZ.") : "F.") + code;
-  const current = stock ? state.stocks : [...state.funds, ...state.chinaamc, ...state.bosera];
+  const current = stock ? state.stocks : [...state.funds, ...state.chinaamc, ...state.bosera, ...state.public];
   if (current.includes(id)) return toast("已在自选列表中", true);
   if (current.length >= (stock ? 20 : 5)) return toast("最多添加 20 只股票和 5 只基金", true);
   state[kind].push(id);
@@ -222,7 +228,7 @@ function configure(action) {
     state.issuer_pdf = state.pdf && $("issuerPdf").checked;
     state.ocr = $("ocr").checked;
     state.consent = isCloud && $("consent").checked;
-    if (action !== "test" && !(state.stocks.length + state.funds.length + state.chinaamc.length + state.bosera.length))
+    if (action !== "test" && !(state.stocks.length + state.funds.length + state.chinaamc.length + state.bosera.length + state.public.length))
       throw new Error("请先添加至少一个关注标的");
     if (/^(sk[-_]|bearer )/i.test(state.model))
       throw new Error("模型名称疑似密钥，请填入 API Key 栏");
@@ -329,6 +335,8 @@ async function showReport(data, keepPage = false) {
   $("filters").hidden = !r?.events.length;
   $("query").value = "";
   $("pdfOnly").checked = false;
+  $("freshOnly").checked = false;
+  $("freshFilter").hidden = !Array.isArray(r?.new_events);
   $("noMatch").hidden = true;
   $("reportTitle").textContent = r?.mode === "demo" ? "示例日报" : data.historical ? "历史日报" : "我的日报";
   if (!r) {
@@ -349,6 +357,7 @@ async function showReport(data, keepPage = false) {
   $("caption").textContent =
     timestamp + "（北京时间） · 近 " + r.hours + " 小时 · " + r.events.length + " 条关联公告";
   const intro = element("section", undefined, "card");
+  if (r.new_events) $("caption").textContent += " · 本机新增 " + r.new_events.length + " 条";
   const incomplete =
     r.warnings.some((s) => s.includes("持仓同步失败")) ||
     r.uncovered.length ||
@@ -416,6 +425,7 @@ async function showReport(data, keepPage = false) {
       element(
         "small",
         [
+          r.new_events?.includes(e.event_key) ? "● 新增" : "",
           e.stock_id,
           when,
           e.category,
@@ -504,6 +514,7 @@ task(async () => {
   const data = await post("load");
   $("welcome").hidden = !data.first;
   state = data.settings;
+  drawGroups(data.profiles);
   keys = data.keys;
   $("pdf").checked = state.pdf;
   $("issuerPdf").checked = state.issuer_pdf;
@@ -564,14 +575,14 @@ function filterReport() {
   document.querySelectorAll("#content .notice").forEach((card, index) => {
     const e = events[index];
     const fields = [e.title, e.stock_id, ...e.holdings.map((h) => h.fund_id)];
-    card.hidden = ($("pdfOnly").checked && !e.pdf_text) ||
+    card.hidden = ($("freshOnly").checked && !reportFile.report.new_events?.includes(e.event_key)) || ($("pdfOnly").checked && !e.pdf_text) ||
       !fields.some((field) => field.toLowerCase().includes(query));
     if (!card.hidden) hits++;
   });
   $("hits").textContent = hits + " / " + events.length;
   $("noMatch").hidden = !events.length || hits > 0;
 }
-$("query").oninput = $("pdfOnly").onchange = filterReport;
+$("query").oninput = $("freshOnly").onchange = $("pdfOnly").onchange = filterReport;
 function downloadName(suffix) {
   return "FundRadar-" + (reportFile.id || "demo") + suffix;
 }
@@ -664,3 +675,87 @@ $("savePlan").onclick = () => task(async () => {
   applyPlan(data);
   toast(enabled ? "已保存定时设置" : "已关闭定时和通知");
 });
+
+let groups = {};
+function drawGroups(data, selected) {
+  groups = data;
+  const select = $("groupChoice");
+  select.replaceChildren();
+  for (const [name, portfolio] of Object.entries(groups)) {
+    const size = Object.values(portfolio).flat().length;
+    select.add(new Option(name + " · " + size + " 只", name, false, name === selected));
+  }
+  $("groupList").hidden = !select.length;
+}
+$("storeGroup").onclick = () => task(async () => {
+  const name = $("groupName").value.trim();
+  if (!name) throw new Error("请先填写组合名");
+  const {stocks, funds, public: general, chinaamc, bosera} = state;
+  const saved = await post("profile_save", {name, settings: {stocks, funds, public: general, chinaamc, bosera}});
+  drawGroups(saved.profiles, name);
+  $("groupName").value = "";
+  toast("已保存组合。当前监控范围不变。");
+});
+$("useGroup").onclick = () => {
+  const name = $("groupChoice").value;
+  if (!Object.hasOwn(groups, name)) return;
+  Object.assign(state, structuredClone(groups[name]));
+  drawList();
+  toast("已载入「" + name + "」。保存配置后重新确认定时计划。");
+};
+$("dropGroup").onclick = () => task(async () => {
+  const name = $("groupChoice").value;
+  if (!confirm("删除「" + name + "」的组合副本？已保存的监控配置和日报将保留。")) return;
+  drawGroups((await post("profile_delete", {name})).profiles);
+});
+$("quarterClose").onclick = () => $("quarterPanel").close();
+$("quarterDemo").onclick = () => showChanges("000011", true);
+function showChanges(fund_code, demo) {
+  if (!demo && !confirm("将向新浪财经发送基金代码 " + fund_code + "，核对该基金最近两个季度的前十名单。继续？")) return;
+  task(async () => {
+    const panel = $("quarterPanel"), body = $("quarterBody");
+    $("quarterTitle").textContent = (demo ? "虚构演示 · " : "") + fund_code + " · 重仓股变化";
+    body.replaceChildren(element("p", "正在核对两个季度的名单…"));
+    panel.showModal();
+    let data;
+    try {
+      data = await post("quarters", {fund_code, demo, network: !demo});
+    } catch (error) {
+      panel.close();
+      throw error;
+    }
+    body.replaceChildren();
+    if (data.partial) {
+      body.append(element("p", data.warning));
+      return;
+    }
+    const {entered, exited, retained} = data.counts;
+    body.append(element("p", data.periods.join("  →  "), "muted"));
+    const band = element("div", undefined, "quarterStats");
+    for (const [title, count] of [["进入前十",entered],["退出前十",exited],["两期均在",retained]]) {
+      const cell = element("div", title);
+      cell.append(element("strong", count));
+      band.append(cell);
+    }
+    body.append(band);
+    const table = element("table");
+    const header = table.insertRow();
+    for (const title of ["股票", "名单", "上期", "本期", "百分点"]) header.append(element("th", title));
+    for (const item of data.items) {
+      const tr = table.insertRow();
+      const percent = (v) => v === null ? "—" : v + "%";
+      const pp = item.delta_pp;
+      for (const txt of [item.stock_id, {entered:"进入",exited:"退出",retained:"均在"}[item.status],
+        percent(item.before_pct), percent(item.after_pct), pp === null ? "—" : (+pp > 0 ? "+" : "") + pp])
+        tr.insertCell().textContent = txt;
+    }
+    body.append(table, element("p", data.warning,"muted"));
+    if (!demo) {
+      const link = element("a", "新浪财经 · 核对原始持仓表 ↗");
+      link.href = data.source;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      body.append(link);
+    }
+  });
+}

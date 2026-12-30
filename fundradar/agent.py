@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from . import archive, catalog, overlap
+from . import archive, catalog, overlap, quarters
 from .cli import bundled_config
 from .config import load_config
 from .holdings import build_index, read_holdings
@@ -20,6 +20,14 @@ from .pipeline import collect_snapshot, demo
 from .studio import Settings
 
 TOOLS = {
+    "get_new_announcements": (
+        None,
+        "本机日报模式下，读取最新一期首次记录的公告。演示模式使用虚构样本。",
+    ),
+    "get_fund_changes": (
+        "fund_code",
+        "按需核对基金最近两个相邻季度的前十重仓名单与权重变化。六位基金代码。",
+    ),
     "search_securities": (
         "keyword",
         "按中文简称、基金名称或代码查找候选。股票和基金可同码，须核对品种及份额。",
@@ -89,6 +97,7 @@ def schema(name):
         "get_source_status",
         "get_announcement_evidence",
         "compare_fund_holdings",
+        "get_fund_changes",
     ):
         fields["limit"] = {
             "type": "integer",
@@ -337,6 +346,8 @@ class Radar:
             raise ValueError("Unknown tool")
         if args.keys() - schema(name)["properties"].keys():
             raise ValueError("Invalid arguments")
+        if name == "get_fund_changes":
+            return await quarters.query(args.get("fund_code"), self.mode)
         if name == "compare_fund_holdings":
             return await self._compare(args.get("fund_codes"))
         if name == "search_securities":
@@ -352,6 +363,14 @@ class Radar:
             question = args.pop("question", None)
             if not isinstance(question, str) or not 1 <= len(question) <= 160:
                 raise ValueError("Invalid question")
+            if re.search("变动|变化|进出|新进|退出", question):
+                match = re.fullmatch(
+                    r"(?:请|帮我|查|看看|比较|对比|一下|\s)*(?:基金|F\.|ETF)\s*([0-9]{6})(?!\d)\s*(?:的|最近|近|上|两|2(?=个?季)|个|季度|季|前十|重仓股|重仓|持仓|名单|权重|股票|与|和|有|哪些|什么|变化|变动|进出|新进|退出|[？?，。 ])+",
+                    question,
+                )
+                if not match:
+                    raise ValueError("请用单只基金代码查询最近两季持仓变化")
+                return await quarters.query(match[1], self.mode)
             codes = overlap.parse_compare(question)
             if codes:
                 return await self._compare(codes)
@@ -382,6 +401,8 @@ class Radar:
             )
         ):
             raise ValueError("Invalid arguments")
+        if name == "get_new_announcements" and self.mode not in ("local", "demo"):
+            raise ValueError("仅支持最新本机日报或虚构示例")
         skipped = 0
         if self.on_demand:
             snapshot = await self._dynamic(name, key, value, window or self.hours)
@@ -408,7 +429,22 @@ class Radar:
             r, rows, partial = await self.snapshot()
             if window and window != r.hours:
                 raise ValueError("指定时间与快照不符，请使用按需查询模式")
-        if name == "get_source_status":
+        if name == "get_new_announcements":
+            if r.new_events is None and r.mode != "demo":
+                return {
+                    "status": "untracked",
+                    "mode": self.mode,
+                    "partial": True,
+                    "items": [],
+                    "total": 0,
+                    "fictional": False,
+                    "truncated": False,
+                    "warning": "此日报没有首次记录标记，不能推断没有新增。",
+                }
+            results = [
+                e for e in r.events if r.mode == "demo" or e.event_key in r.new_events
+            ]
+        elif name == "get_source_status":
             results = []
         elif name == "get_fund_holdings":
             results = [disclosure(h) for h in rows if h.fund_id == "F." + value]
@@ -564,7 +600,7 @@ def main():
     parser.add_argument(
         "--query", choices=TOOLS, help="Run one tool as JSON instead of starting stdio"
     )
-    parser.add_argument("--ask", help="One Chinese question with a six-digit code")
+    parser.add_argument("--ask", help="Chinese question with a name or code")
     parser.add_argument("--args", type=json.loads, default={})
     args = parser.parse_args()
     try:

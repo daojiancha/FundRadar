@@ -56,6 +56,10 @@ async def check():
                 assert (await invoke("search_securities", keyword="乙公司"))[
                     "status"
                 ] == "matched"
+                assert (await invoke("get_new_announcements"))["total"] == 3
+                assert (await invoke("get_fund_changes", fund_code="000011"))["counts"][
+                    "retained"
+                ] == 1
                 comparison = await invoke(
                     "compare_fund_holdings", fund_codes=["000011", "000022"]
                 )
@@ -83,7 +87,7 @@ async def check():
                 ).isError
             change(name, base, [], remove=True)
             assert not skill.exists()
-            print(name, "OK - stdio x 9, invalid input rejected, uninstall")
+            print(name, "OK - stdio x 11, invalid input rejected, uninstall")
 
 
 async def main():

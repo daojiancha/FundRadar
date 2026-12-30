@@ -1,5 +1,11 @@
 # 数据来源、访问范围与验证样本
 
+## 两季重仓与组合监控
+
+网页点击两季变化并确认联网，或按需调用 get_fund_changes 后，读取[新浪财经十大重仓页示例](https://stock.finance.sina.com.cn/fundInfo/view/FundInfo_ZCGP.php?symbol=161725)。核对标题中的基金代码、最近两个相邻季度、页面报告期链接和当前明细。再按页面公开的代码与日期查询各季明细。明细响应本身没有独立的基金代码及期末字段，结果保留实际请求链接供核对。仅接受十个不同的沪深代码、交易所与代码相符、权重可用、当期网页与明细一致的记录。数据可滞后或修订。历史排名进出不等于实际交易。
+
+通用基金选项使用[天天基金持仓页示例](https://fund.eastmoney.com/161725.html)，仅归档完整的十行沪深股票明细。失败时提示并回退到本机可用快照，不能当成当前已刷新。两季工具与公告监控的数据源、获取时间及完整性条件不同。
+
 ## Agent 名称目录
 
 按需模式根据类别获取[上交所证券提示表](https://www.sse.com.cn/js/common/ssesuggestdata.js)、[深交所 A 股名录](https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1110&TABKEY=tab1)和[天天基金代码表](https://fund.eastmoney.com/js/fundcode_search.js)。仅解析数据，不执行远端脚本。目录在进程内成功缓存一小时，失败缓存 30 秒。仅对连接错误或未指明等待时间的 502、503、504 最多重试一次。目录可能过期、变更或临时不可用。

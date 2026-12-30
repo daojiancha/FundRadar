@@ -1,11 +1,19 @@
 <p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
 <h1 align="center">FundRadar · 持仓雷达</h1>
 <p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
-<p align="center">v0.4.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
+<p align="center">v0.5.0 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
 <p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.4.0-beta.zip"><b>下载 v0.4.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.0-beta.zip"><b>下载 v0.5.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
+
+**[观看 22 秒演示](docs/monitor-demo.mp4)**　·　[组合与监控指南](docs/MONITOR.md)　·　[版本验证记录](docs/VALIDATION.md)
+
+| 想知道什么 | 在哪里查 |
+|---|---|
+| 最近两季，哪些股票进入或退出前十？ | 问 Agent「基金 161725 最近两个季度重仓股变化」，或在网页基金行点击「两季变化」 |
+| 今天新看到哪些公告？ | 在日报勾选「仅看新增」，或用本机模式的 `get_new_announcements` |
+| 能否保存多套自选并每天监控？ | 将代码存为本机组合，载入一组后保存配置，再确认定时计划。可保持服务运行或使用 `fundradar monitor` |
 
 ## 在 Agent 里问一句
 
@@ -14,7 +22,7 @@ FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起�
 **一行安装 Skill 和 MCP**　先装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端，核对[版本脚本](tools/install.py)后在终端执行。旧版用户先用原安装器卸载。默认虚构演示，以下示例显式允许按需联网查询公开站点。
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.4.0-beta/tools/install.py codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.0-beta/tools/install.py codex --on-demand
 ```
 
 把 `codex` 换成 `workbuddy`、`openclaw`、`cursor`、`claude --project .` 或 `vscode --project .`。重启客户端后提问。去掉 `--on-demand` 可用虚构数据验证。

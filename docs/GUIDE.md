@@ -1,4 +1,6 @@
-# FundRadar v0.4.0 Beta 使用指南
+# FundRadar v0.5.0 Beta 使用指南
+
+查看[组合保存、通用基金、两季对比和免网页监控](MONITOR.md)。
 
 需要在对话中按中文名查公告或比较多只基金时，请使用 [Agent 安装与查询指南](AGENT_SETUP.md)。网页自选仍按代码配置。
 

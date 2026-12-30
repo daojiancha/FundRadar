@@ -132,6 +132,11 @@ def render(report: Report) -> str:
         lines.append("")
     for message in report.warnings:
         lines.extend([f"> 注意 · {_text(message)}", ""])
+    if report.new_events is not None:
+        lines += [
+            f"本机首次记录 {len(report.new_events)} 条。首次监控会包含窗口内全部命中。",
+            "",
+        ]
     if not report.events and not incomplete:
         lines += ["已接入来源中未发现相关公告。", ""]
     previous_section = None
@@ -151,6 +156,8 @@ def render(report: Report) -> str:
             label = "PDF 摘录（前 5 页内）"
         elif e.source.startswith("rss:") and e.excerpt:
             label = "源摘要"
+        if report.new_events and e.event_key in report.new_events:
+            label = "新增 · " + label
         lines.extend(
             [
                 f"### {i}. {_link(e.title, e.url)}",

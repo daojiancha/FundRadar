@@ -197,6 +197,7 @@ class AIOptions(Options):
 
 class Config(Model):
     lookback_hours: int = Field(default=24, ge=1, le=168)
+    sync_public: list[FundId] = Field(default_factory=list, max_length=5)
     sync_bosera: list[FundId] = Field(default_factory=list, max_length=5)
     sync_chinaamc: list[FundId] = Field(default_factory=list, max_length=5)
     sync_efunds: list[FundId] = Field(default_factory=list, max_length=5)
@@ -212,7 +213,9 @@ class Config(Model):
 
     @model_validator(mode="after")
     def unique_feeds(self) -> Self:
-        sync = self.sync_efunds + self.sync_chinaamc + self.sync_bosera
+        sync = (
+            self.sync_efunds + self.sync_chinaamc + self.sync_bosera + self.sync_public
+        )
         if (
             len(set(sync)) != len(sync)
             or set(sync) - set(self.watch.funds)
@@ -351,6 +354,7 @@ class ReportEvent(Event):
 
 
 class Report(Model):
+    new_events: list[str] | None = None
     schema_version: Literal[1] = 1
     as_of: AwareDatetime
     hours: int

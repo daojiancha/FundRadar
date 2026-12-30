@@ -14,6 +14,7 @@ from bs4 import BeautifulSoup
 from pydantic import TypeAdapter
 
 from . import bosera
+from .lookup import fund_snapshot
 from .models import Config, Holding
 
 
@@ -155,7 +156,12 @@ async def refresh(
     rows = []
     warnings = []
     cache = out / "observations"
-    funds = config.sync_efunds + config.sync_chinaamc + config.sync_bosera
+    funds = (
+        config.sync_efunds
+        + config.sync_chinaamc
+        + config.sync_bosera
+        + config.sync_public
+    )
     if not funds:
         return rows, warnings
     cache.mkdir(exist_ok=True)
@@ -166,9 +172,26 @@ async def refresh(
         for i, fund in enumerate(funds):
             chinaamc = fund in config.sync_chinaamc
             is_bosera = fund in config.sync_bosera
-            manager = "博时" if is_bosera else "华夏" if chinaamc else "易方达"
+            public = fund in config.sync_public
+            manager = (
+                "天天基金"
+                if public
+                else "博时"
+                if is_bosera
+                else "华夏"
+                if chinaamc
+                else "易方达"
+            )
             path = cache / (
-                ("bosera-" if is_bosera else "chinaamc-" if chinaamc else "")
+                (
+                    "public-"
+                    if public
+                    else "bosera-"
+                    if is_bosera
+                    else "chinaamc-"
+                    if chinaamc
+                    else ""
+                )
                 + fund
                 + ".json"
             )
@@ -177,11 +200,14 @@ async def refresh(
                 if i:
                     await asyncio.sleep(1)
                 try:
-                    observed = (
-                        await bosera.observe(client, fund)
-                        if is_bosera
-                        else await _observe(client, fund, chinaamc)
-                    )
+                    if public:
+                        observed, skipped = await fund_snapshot(fund[2:])
+                        if skipped or len(observed) != 10:
+                            raise ValueError("仅存储完整沪深前十持仓")
+                    elif is_bosera:
+                        observed = await bosera.observe(client, fund)
+                    else:
+                        observed = await _observe(client, fund, chinaamc)
                     if history and observed[0].period_end < history[-1].period_end:
                         raise ValueError("来源期末回退")
                 except (TimeoutError, httpx.HTTPError, ValueError, RecursionError):
