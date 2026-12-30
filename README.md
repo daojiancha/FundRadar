@@ -1,11 +1,15 @@
 <p align="center"><img src="fundradar/web/radar.svg" width="76" alt="FundRadar"></p>
 <h1 align="center">FundRadar · 持仓雷达</h1>
 <p align="center"><strong>一条上市公司公告，和我买的基金有什么关系？</strong></p>
-<p align="center">v0.5.1 Beta　·　Windows x64 / Linux x86_64　·　MIT</p>
+<p align="center">v0.6.0 Beta　·　Windows x64 / Linux x86_64　·　<a href="LICENSE">MITNC-1.0</a>　·　<a href="https://github.com/daojiancha">@daojiancha</a></p>
 <p align="center"><a href="README.en.md">English</a>　·　<a href="docs/GUIDE.md">使用指南</a>　·　<a href="examples/demo/report.example.md">虚构日报</a>　·　<a href="CHANGELOG.md">版本说明</a></p>
-<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.1-beta.zip"><b>下载 v0.5.1 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
+<p align="center"><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.6.0-beta.zip"><b>下载 v0.6.0 Beta 源码</b></a>　·　<a href="https://github.com/daojiancha/FundRadar/actions/workflows/test.yml">CI</a>　·　<a href="https://github.com/daojiancha/FundRadar/issues/new/choose">Issues</a></p>
 
 FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起来。在本机查看命中原因、持仓报告期和原文链接。无需注册、券商账号或模型密钥。
+
+> **许可变更**　v0.6.0 Beta 起采用 [MITNC-1.0](LICENSE)，源码可见。第 2 条排除 Anthropic, PBC 等主体，未被排除的用户可依条款商用。此前按 MIT 发布的版本保留原许可。[独立用户的工具选择与使用边界](docs/LICENSING.md)
+
+[参与社区](docs/COMMUNITY.md)　·　[引用项目](CITATION.cff)　·　[反馈 Agent 兼容性](https://github.com/daojiancha/FundRadar/issues/new?template=agent.md)
 
 **[观看 22 秒演示](docs/monitor-demo.mp4)**　·　[组合与监控指南](docs/MONITOR.md)　·　[版本验证记录](docs/VALIDATION.md)
 
@@ -19,10 +23,10 @@ FundRadar 把沪深公告与自选股、基金已披露的股票持仓关联起�
 
 ![虚构演示。用 FundRadar 把 000022 的历史持仓与乙公司的问询公告关联起来](docs/agent-demo.svg)
 
-**一行安装 Skill 和 MCP**　先装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端，核对[版本脚本](tools/install.py)后在终端执行。旧版用户先用原安装器卸载。默认虚构演示，以下示例显式允许按需联网查询公开站点。
+**一行安装 Skill 和 MCP**　先装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端，核对[版本脚本](tools/install.py)后在终端执行。旧版用户请先查看[升级步骤](docs/AGENT_SETUP.md)。默认虚构演示，以下示例显式允许按需联网查询公开站点。
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.1-beta/tools/install.py codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.6.0-beta/tools/install.py codex --on-demand
 ```
 
 把 `codex` 换成 `workbuddy`、`openclaw`、`cursor`、`claude --project .` 或 `vscode --project .`。重启客户端后提问。去掉 `--on-demand` 可用虚构数据验证。
@@ -101,6 +105,6 @@ uv run --offline --frozen fundradar demo --out .fundradar/demo
 
 ## 参与开发
 
-欢迎提交最小虚构样例，特别是错误关联、重复公告和来源变更。优先修复安装与数据质量问题，后续计划比较两期披露、展示多基金重合持股。详见[贡献指南](CONTRIBUTING.md)、[验证记录](docs/VALIDATION.md)和[安全说明](SECURITY.md)。
+欢迎提交最小虚构样例，特别是错误关联、重复公告和来源变更。优先修复安装与数据质量问题。详见[贡献指南](CONTRIBUTING.md)、[验证记录](docs/VALIDATION.md)和[安全说明](SECURITY.md)。
 
-FundRadar 是独立项目，复用 [Horizon](https://github.com/Thysrael/Horizon) 的 RSS、Ollama 客户端和 Webhook 组件。基金持仓关联、沪深公告采集、PDF 证据处理和本机界面由本项目实现。[MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+FundRadar 是独立项目，复用 [Horizon](https://github.com/Thysrael/Horizon) 的 RSS、Ollama 客户端和 Webhook 组件。基金持仓关联、沪深公告采集、PDF 证据处理和本机界面由本项目实现。[MITNC-1.0 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)

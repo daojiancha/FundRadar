@@ -2,13 +2,15 @@
 name: fundradar
 slug: fundradar
 displayName: FundRadar 持仓雷达
-version: 0.5.1-beta
-license: MIT
+version: 0.6.0-beta
+license: LicenseRef-MITNC-1.0
 summary: 按中文名查沪深公告、基金已披露持仓与多基金重仓重合度，附原文和报告期。
 description: 核对沪深 A 股公告、基金历史披露持仓、关联公司的公告和 PDF 证据。Use FundRadar for Chinese A-share disclosures, fund holdings and source-backed daily digests.
 ---
 
 # FundRadar 持仓雷达
+
+由 daojiancha 维护。源码可见，适用 MITNC-1.0。请保留同目录 LICENSE。第 2 条排除 Anthropic, PBC 等主体，独立用户和工具选择见第 2(c) 条。https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/LICENSE
 
 1. 先用 FundRadar MCP 的 get_source_status 核对模式、截止时间、窗口、来源和缺失项。fictional 为 true 时，在回答首行醒目标明“虚构演示”。local 是归档快照，不能当成实时查询。如果缺少工具，请用户安装 FundRadar MCP 并重启客户端，不能自行改配置或切换联网模式。
 2. 保留六位代码前导零。股票用 get_stock_announcements(stock_code)，基金先用 get_fund_holdings(fund_code)，再用 get_fund_announcements(fund_code) 查持仓公司的公告。名称查询和比较见下文。日报用 get_daily_report。当模式为 on_demand 时，可以直接用 ask_fundradar(question) 提交每个标的的简短问题，例如「股票 000333 近七天公告」「基金 161725 持仓」「基金 161725 持仓股最近三天公告」。只传标的类型、名称或代码、意图和窗口，去掉个人信息。歧义代码先问清股票或基金。其余模式仅在已配置范围内查询。
@@ -30,4 +32,4 @@ description: 核对沪深 A 股公告、基金历史披露持仓、关联公司�
 
 ## 依赖与授权
 
-需要本机 FundRadar MCP v0.5.1。仅导入本技能不会安装服务。请用户自行核对并按 https://github.com/daojiancha/FundRadar/blob/v0.5.1-beta/docs/AGENT_SETUP.md 安装。联网模式会把标的代码发给相应公开站点。不要自动下载或执行安装命令。
+需要本机 FundRadar MCP v0.6.0。仅导入本技能不会安装服务。请用户自行核对并按 https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/docs/AGENT_SETUP.md 安装。联网模式会把标的代码发给相应公开站点。不要自动下载或执行安装命令。

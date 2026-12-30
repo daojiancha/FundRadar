@@ -1,7 +1,9 @@
 [project]
 name = "fundradar"
-version = "0.5.1"
-license = "MIT"
+version = "0.6.0"
+license = "LicenseRef-MITNC-1.0"
+authors = [{name = "daojiancha"}]
+maintainers = [{name = "daojiancha"}]
 license-files = ["LICENSE","THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.11.5"
 dependencies = [
@@ -16,6 +18,11 @@ dependencies = [
   "pypdfium2>=5,<6",
   "beautifulsoup4>=4.13",
 ]
+
+[project.urls]
+Homepage = "https://github.com/daojiancha/FundRadar"
+Issues = "https://github.com/daojiancha/FundRadar/issues"
+License = "https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/LICENSE"
 
 [project.optional-dependencies]
 ocr = ["tesserocr==2.13.0"]
@@ -34,6 +41,7 @@ allow-direct-references = true
 packages = ["fundradar"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"LICENSE" = "fundradar/LICENSE"
 "skills/fundradar/SKILL.md" = "fundradar/SKILL.md"
 "examples/demo" = "fundradar/_demo"
 

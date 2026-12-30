@@ -53,3 +53,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## License boundaries
+
+The FundRadar MITNC-1.0 license applies to FundRadar's original work starting with v0.6.0 Beta. It does not change the rights granted in the third-party licenses above or earlier MIT releases. The license template is the [frozen MITNC-1.0 text from The Shop](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE) with FundRadar's copyright line. The custom identifier is LicenseRef-MITNC-1.0.

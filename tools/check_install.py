@@ -31,6 +31,25 @@ def check():
         os.environ.update(HOME=work, USERPROFILE=work, CODEX_HOME=str(cfg))
         python = bootstrap["ensure_runtime"](home, lambda: raw)
 
+        subprocess.run(
+            [
+                python,
+                "-I",
+                "-c",
+                """
+from importlib.metadata import distribution
+dist = distribution("fundradar")
+assert dist.metadata["License-Expression"] == "LicenseRef-MITNC-1.0"
+assert set(dist.metadata.get_all("License-File")) == {"LICENSE", "THIRD_PARTY_NOTICES.md"}
+assert dist.metadata["Author"] == "daojiancha"
+assert "NO CLAUDE EXCLUSION" in dist.read_text("licenses/LICENSE")
+assert "Thysrael" in dist.read_text("licenses/THIRD_PARTY_NOTICES.md")
+""",
+            ],
+            cwd=work,
+            check=True,
+        )
+
         def invoke(*args):
             subprocess.run(
                 ["uv", "run", "--no-project", "--python", "3.12", script, *args],
@@ -49,6 +68,8 @@ def check():
             Path(entry["command"]).samefile(python) and "--on-demand" in entry["args"]
         )
         skill = cfg / "skills/fundradar/SKILL.md"
+        license_file = skill.with_name("LICENSE")
+        assert license_file.read_bytes() == bootstrap["verified_files"](raw)["LICENSE"]
         assert "compare_fund_holdings" in skill.read_text(encoding="utf-8")
         subprocess.run(
             [entry["command"], *entry["args"], "--query", "get_source_status"],
@@ -56,7 +77,11 @@ def check():
             check=True,
         )
         invoke("remove", "codex", "--on-demand")
-        assert not skill.exists() and "fundradar" not in config.read_text()
+        assert (
+            not skill.exists()
+            and not license_file.exists()
+            and "fundradar" not in config.read_text()
+        )
         print("Verified source, persistent installation, reuse and uninstall")
 
 

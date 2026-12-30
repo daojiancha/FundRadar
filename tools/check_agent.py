@@ -21,6 +21,8 @@ async def check():
             data = (tomllib.loads if name == "codex" else json.loads)(
                 cfg.read_text(encoding="utf-8")
             )
+            license_file = skill.with_name("LICENSE")
+            assert "NO CLAUDE EXCLUSION" in license_file.read_text(encoding="utf-8")
             assert all(tool in skill.read_text(encoding="utf-8") for tool in TOOLS)
             for part in key.split("."):
                 data = data[part]
@@ -86,7 +88,7 @@ async def check():
                     )
                 ).isError
             change(name, base, [], remove=True)
-            assert not skill.exists()
+            assert not skill.exists() and not license_file.exists()
             print(name, "OK - stdio x 11, invalid input rejected, uninstall")
 
 

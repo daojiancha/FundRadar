@@ -23,11 +23,21 @@ CLIENTS = {
 PROJECT = {"claude", "vscode"}
 
 
-def skill_bytes():
-    path = Path(__file__).with_name("SKILL.md")
+LEGACY_WORKBUDDY = {
+    "45e8b5077978d16bbe7391752502a8b306bb2aed03f957ffa5240571a9dd5850": "v0.5.0-beta",
+    "9230c3e9e3fa1a094d5996fdc9d15465783d206c1e278a6363808874447ec17d": "v0.5.1-beta",
+}
+
+
+def skill_file(name):
+    path = Path(__file__).with_name(name)
     if not path.is_file():
-        path = path.parent.parent / "skills/fundradar/SKILL.md"
+        path = path.parent.parent / "skills/fundradar" / name
     return path.read_bytes()
+
+
+def skill_bytes():
+    return skill_file("SKILL.md")
 
 
 def atomic_write(path, content):
@@ -107,7 +117,8 @@ def change(client, base, options, *, remove=False, dry_run=False, codex_home=Non
         cfg, skills = "config.toml", "skills"
     config = base / cfg
     skill = base / skills / "fundradar/SKILL.md"
-    for path in (config, skill):
+    license_file = skill.with_name("LICENSE")
+    for path in (config, skill, license_file):
         if path.is_symlink() or not path.resolve().is_relative_to(base.resolve()):
             raise ValueError("Unsafe configuration path")
     entry = {
@@ -129,37 +140,43 @@ def change(client, base, options, *, remove=False, dry_run=False, codex_home=Non
     previous = skill.read_bytes() if skill.exists() else None
     payload = skill_bytes()
     original = before
-    # WorkBuddy rewrites v0.5.0 entries after first connection. Only migrate the
-    # exact tagged skill, managed runtime, and otherwise identical arguments.
-    if (
-        client == "workbuddy"
-        and previous
-        and before
-        and hashlib.sha256(previous).hexdigest()
-        == "45e8b5077978d16bbe7391752502a8b306bb2aed03f957ffa5240571a9dd5850"
-    ):
+    # Recognize only pinned WorkBuddy skills with matching managed paths and options.
+    legacy = LEGACY_WORKBUDDY.get(hashlib.sha256(previous or b"").hexdigest())
+    if client == "workbuddy" and legacy and before:
         agents = base / ".fundradar" / "agents"
-        suffix = Path(sys.executable).relative_to(agents / "v0.5.1-beta")
+        suffix = Path(sys.executable).relative_to(agents / "v0.6.0-beta")
         if suffix not in (
             Path("runtime/bin/python"),
             Path("runtime/Scripts/python.exe"),
         ):
             raise ValueError("Unrecognized WorkBuddy runtime")
-        old = entry | {"command": str(agents / "v0.5.0-beta" / suffix)}
+        old = entry | {"command": str(agents / legacy / suffix)}
         before = merge(client, before, old, True)
     elif previous not in (None, payload):
         raise ValueError("Existing SKILL.md differs")
     updated = merge(client, before, entry, remove)
-    desired = None if remove else payload
+    license_data = skill_file("LICENSE")
+    prior_license = license_file.read_bytes() if license_file.exists() else None
+    if prior_license not in (None, license_data):
+        raise ValueError("Existing Skill LICENSE differs")
+    desired_license = (
+        (prior_license if previous is None else None) if remove else license_data
+    )
+    changes = [
+        (config, original, updated),
+        (skill, previous, None if remove else payload),
+        (license_file, prior_license, desired_license),
+    ]
     if not dry_run:
-        if original != updated:
-            atomic_write(config, updated)
+        written = []
         try:
-            if previous != desired:
-                atomic_write(skill, desired)
+            for path, old_bytes, new_bytes in changes:
+                if old_bytes != new_bytes:
+                    atomic_write(path, new_bytes)
+                    written.append((path, old_bytes))
         except OSError:
-            if original != updated:
-                atomic_write(config, original)
+            for path, old_bytes in reversed(written):
+                atomic_write(path, old_bytes)
             raise
     return config, skill
 

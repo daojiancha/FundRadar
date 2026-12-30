@@ -1,28 +1,32 @@
 # 在 Agent 中使用 FundRadar
 
-**WorkBuddy v0.5.0 单行安装升级**　退出客户端后，可用本版脚本直接运行原安装参数（例如 `workbuddy --on-demand`），也可用 `remove workbuddy --on-demand` 移除旧条目。仅处理原版 Skill、相同模式与受管路径。手动修改过配置或通过 ZIP 安装的用户请先备份，按原路径核对 FundRadar 条目，切勿删除其他服务。其他客户端沿用下文升级步骤。
+**安装前核对许可**　v0.6.0 Beta 使用 [MITNC-1.0](../LICENSE)。第 2 条排除 Anthropic, PBC 等主体。保留 Claude Code 适配，独立用户请按第 2(c) 条核对使用目的、文件传输和服务端留存。客户端支持列表只说明技术兼容性。[许可说明](LICENSING.md)
+
+新版安装器会在 SKILL.md 同目录写入 LICENSE。手动复制或打包 Skill 时请同时保留这两个文件。内容冲突时安装器会停止，修改过的文件请先人工核对。新版许可仅适用于新版副本，旧版继续适用原许可。
+
+**WorkBuddy v0.5.0 / v0.5.1 单行安装升级**　退出客户端后，可用本版脚本直接运行原安装参数（例如 `workbuddy --on-demand`），也可用 `remove workbuddy --on-demand` 移除旧条目。仅处理原版 Skill、相同模式与受管路径。手动修改过配置或通过 ZIP 安装的用户请先备份，按原路径核对 FundRadar 条目，切勿删除其他服务。其他客户端沿用下文升级步骤。
 
 ## 通过固定版本脚本安装
 
 Windows x64 或 Linux x86_64 先安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端。除上文 WorkBuddy 升级情形，已有安装请先用原来的安装器移除原条目。请先审阅[安装脚本](../tools/install.py)。终端执行远程脚本意味着信任对应版本及其发布者。
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.1-beta/tools/install.py codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.6.0-beta/tools/install.py codex --on-demand
 ```
 
 可将 `codex` 替换为 `cursor`、`openclaw`、`workbuddy`、`claude --project .` 或 `vscode --project .`，后两种在目标项目目录执行。重启客户端，按提示允许本地服务。去掉 `--on-demand` 即为虚构演示。加 `--dry-run` 只预览客户端配置变更，首次仍会准备运行环境。
 
-首次安装需访问 GitHub、Python 和 PyPI 下载站。安装器校验运行所需文件的组合 SHA-256，用 uv.lock 构建独立环境，保存在 `~/.fundradar/agents/v0.5.1-beta/`。它不会随下载缓存清理而删除。需要保留底层 Python 解释器。同版本重复安装复用此环境。卸载时在客户端名称前加 `remove`，保留原模式与项目参数，例如
+首次安装需访问 GitHub、Python 和 PyPI 下载站。安装器校验运行所需文件的组合 SHA-256，用 uv.lock 构建独立环境，保存在 `~/.fundradar/agents/v0.6.0-beta/`。它不会随下载缓存清理而删除。需要保留底层 Python 解释器。同版本重复安装复用此环境。卸载时在客户端名称前加 `remove`，保留原模式与项目参数，例如
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.5.1-beta/tools/install.py remove codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.6.0-beta/tools/install.py remove codex --on-demand
 ```
 
 这会保留其他客户端共用的运行环境。确认所有客户端已移除后可自行清理该版本目录。中断后若提示 installing 已存在，确认没有安装进程再清理版本目录中的空 installing 目录。
 
 ## 从 ZIP 安装
 
-**准备**　下载 [v0.5.1 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.5.1-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
+**准备**　下载 [v0.6.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.6.0-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
 
 **升级**　先在原目录用旧版安装器卸载对应客户端条目，再安装新版。不要删除日报。卸载和安装都建议先退出客户端。
 

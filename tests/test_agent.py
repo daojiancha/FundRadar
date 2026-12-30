@@ -202,7 +202,10 @@ def test_workbuddy_stores_explicit_transport(tmp_path):
 
 
 @pytest.mark.parametrize("transport", [True, False])
-def test_workbuddy_tagged_upgrade(tmp_path, monkeypatch, transport):
+@pytest.mark.parametrize("old_tag", ["v0.5.0-beta", "v0.5.1-beta"])
+def test_workbuddy_tagged_upgrade(tmp_path, monkeypatch, transport, old_tag):
+    import hashlib
+
     opts = ["--on-demand", "--hours", "168"]
 
     def runtime(v):
@@ -210,9 +213,14 @@ def test_workbuddy_tagged_upgrade(tmp_path, monkeypatch, transport):
             tmp_path / ".fundradar" / "agents" / v / "runtime" / "bin" / "python"
         )
 
-    monkeypatch.setattr(installer.sys, "executable", runtime("v0.5.0-beta"))
+    monkeypatch.setattr(installer.sys, "executable", runtime(old_tag))
     cfg, skill = installer.change("workbuddy", tmp_path, opts)
-    skill.write_bytes(skill.read_bytes().replace(b"0.5.1", b"0.5.0"))
+    prior = ("fixture " + old_tag).encode()
+    monkeypatch.setitem(
+        installer.LEGACY_WORKBUDDY, hashlib.sha256(prior).hexdigest(), old_tag
+    )
+    skill.write_bytes(prior)
+    skill.with_name("LICENSE").unlink()
     data = json.loads(cfg.read_bytes())
     entry = data["mcpServers"]["fundradar"]
     if transport:
@@ -221,13 +229,13 @@ def test_workbuddy_tagged_upgrade(tmp_path, monkeypatch, transport):
         entry.pop("type", None)
     data["disabledMcpServers"] = []
     cfg.write_text(json.dumps(data))
-    monkeypatch.setattr(installer.sys, "executable", runtime("v0.5.1-beta"))
+    monkeypatch.setattr(installer.sys, "executable", runtime("v0.6.0-beta"))
     with pytest.raises(ValueError):
         installer.change("workbuddy", tmp_path, [])
     installer.change("workbuddy", tmp_path, opts)
     assert json.loads(cfg.read_bytes())["mcpServers"]["fundradar"][
         "command"
-    ] == runtime("v0.5.1-beta")
+    ] == runtime("v0.6.0-beta")
     installer.change("workbuddy", tmp_path, opts, remove=True)
     assert not skill.exists()
 

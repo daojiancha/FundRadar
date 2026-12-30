@@ -1,5 +1,11 @@
 # FundRadar 版本说明
 
+## v0.6.0 Beta · 许可、署名与社区
+
+- 自本版起采用 [MITNC-1.0](LICENSE)，标识为 LicenseRef-MITNC-1.0。源码可见。第 2 条排除 Anthropic, PBC 等主体，并规定传递限制。v0.5.1 及更早 MIT 副本和第三方许可保持不变。[许可迁移说明](docs/LICENSING.md)
+- 添加维护者 [daojiancha](https://github.com/daojiancha) 署名、[引用文件](CITATION.cff)、[中英文社区指南](docs/COMMUNITY.md)和 Agent 反馈模板。贡献者保留版权。
+- 独立 Skill 包、六种客户端安装和 Python 包附完整许可证。安装器在冲突时停止，写入失败时回滚已改动的文件。受管 WorkBuddy v0.5.0 和 v0.5.1 可使用相同参数升级。
+
 ## v0.5.1 Beta · WorkBuddy 安装修复
 
 - 安装器显式声明 stdio，兼容 WorkBuddy 首次连接自动补充的传输类型。原生客户端连接后可以重复安装和卸载。

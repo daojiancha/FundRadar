@@ -11,10 +11,13 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-TAG = "v0.5.1-beta"
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
+# Copyright (c) 2026 daojiancha and FundRadar contributors
+# See https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/LICENSE
+TAG = "v0.6.0-beta"
 PREFIX = "FundRadar-" + TAG[1:] + "/"
 URL = "https://github.com/daojiancha/FundRadar/archive/refs/tags/" + TAG + ".zip"
-DIGEST = "5429db9416f55e7452edc8a29a2f6fdf674e476d93efcb7b9a4ab1cbf30a1eba"
+DIGEST = "ab7394f385247ccf26fdf07f0a9370cc170abc5f36ab2b52c1e6242221b96e08"
 MAX = 12 * 1024 * 1024
 
 
@@ -124,6 +127,10 @@ def main(args):
         return 0
     if args[0] != "remove":
         args = ["install", *args]
+    print(
+        f"FundRadar {TAG} | MITNC-1.0 | https://github.com/daojiancha/FundRadar/blob/{TAG}/LICENSE",
+        flush=True,
+    )
     python = ensure_runtime(Path.home())
     return subprocess.call(
         [python, "-I", "-X", "utf8", "-m", "fundradar.installer", *args]

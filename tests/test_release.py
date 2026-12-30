@@ -39,7 +39,7 @@ def test_release_contract():
         and "upload-artifact" not in ci
     )
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    assert metadata["project"]["license"] == "MIT"
+    assert metadata["project"]["license"] == "LicenseRef-MITNC-1.0"
 
 
 def test_packaged_demo(tmp_path):
@@ -94,7 +94,7 @@ def test_beta_platforms_and_assets():
     assert "workflow_dispatch" in workflow and "build_desktop" not in workflow
     for name in ["README.md", "README.en.md", "CHANGELOG.md"]:
         doc = (ROOT / name).read_text()
-        assert "v0.5.1" in doc and "Beta" in doc
+        assert "v0.6.0" in doc and "Beta" in doc
         assert "FundRadar-M7" not in doc and "Start-FundRadar.command" not in doc
     assert (ROOT / "docs/demo.gif").read_bytes().startswith(b"GIF89a")
     for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:
