@@ -13,11 +13,11 @@ from zipfile import ZipFile
 
 # SPDX-License-Identifier: LicenseRef-MITNC-1.0
 # Copyright (c) 2026 daojiancha and FundRadar contributors
-# See https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/LICENSE
-TAG = "v0.6.0-beta"
+# See https://github.com/daojiancha/FundRadar/blob/v0.7.0-beta/LICENSE
+TAG = "v0.7.0-beta"
 PREFIX = "FundRadar-" + TAG[1:] + "/"
 URL = "https://github.com/daojiancha/FundRadar/archive/refs/tags/" + TAG + ".zip"
-DIGEST = "ab7394f385247ccf26fdf07f0a9370cc170abc5f36ab2b52c1e6242221b96e08"
+DIGEST = "b278ff0408cac40ae347d58a04105b1e83dd08cf665db2e8e4b7c532e874f9b8"
 MAX = 12 * 1024 * 1024
 
 
@@ -98,6 +98,7 @@ def ensure_runtime(home, download=fetch):
                 [
                     "uv",
                     "sync",
+                    "--no-config",
                     "--frozen",
                     "--no-dev",
                     "--no-editable",
@@ -122,9 +123,23 @@ def ensure_runtime(home, download=fetch):
 def main(args):
     if not args or args[0] in ("-h", "--help"):
         print(
-            "install.py [remove] codex|workbuddy|openclaw|cursor|claude|vscode [--project DIR] [--on-demand] [--dry-run]"
+            "install.py setup | [remove] codex|workbuddy|openclaw|cursor|claude|vscode [--project DIR] [--on-demand] [--dry-run]"
         )
         return 0
+    if args[0] == "setup":
+        if len(args) == 3 and args[1] == "--archive":
+            archive = Path(args[2])
+            if archive.stat().st_size > MAX:
+                raise ValueError("Archive too large")
+            python = ensure_runtime(Path.home(), archive.read_bytes)
+            args = ["setup"]
+        elif len(args) == 1:
+            python = ensure_runtime(Path.home())
+        else:
+            raise ValueError("Expected setup [--archive ZIP]")
+        return subprocess.call(
+            [python, "-I", "-X", "utf8", "-m", "fundradar.onboard", *args]
+        )
     if args[0] != "remove":
         args = ["install", *args]
     print(

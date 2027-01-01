@@ -5,11 +5,11 @@ title: "FundRadar · 持仓雷达"
 authors:
   - family-names: "daojiancha"
     website: "https://github.com/daojiancha"
-version: "0.6.0-beta"
-date-released: "2026-12-30"
+version: "0.7.0-beta"
+date-released: "2027-01-01"
 repository-code: "https://github.com/daojiancha/FundRadar"
-url: "https://github.com/daojiancha/FundRadar/releases/tag/v0.6.0-beta"
-license-url: "https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/LICENSE"
+url: "https://github.com/daojiancha/FundRadar/releases/tag/v0.7.0-beta"
+license-url: "https://github.com/daojiancha/FundRadar/blob/v0.7.0-beta/LICENSE"
 abstract: "Local software linking Chinese A-share disclosures to watchlists and historical fund holdings, with source references and read-only MCP tools."
 keywords:
   - fund holdings

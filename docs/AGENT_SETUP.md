@@ -2,33 +2,70 @@
 
 [国内客户端配置、上传格式与市场许可](CHINA_AGENTS.md) · [中英文分享指南](COMMUNITY.md)
 
-**安装前核对许可**　v0.6.0 Beta 使用 [MITNC-1.0](../LICENSE)。第 2 条排除 Anthropic, PBC 等主体。保留 Claude Code 适配，独立用户请按第 2(c) 条核对使用目的、文件传输和服务端留存。客户端支持列表只说明技术兼容性。[许可说明](LICENSING.md)
+**安装前核对许可**　v0.7.0 Beta 使用 [MITNC-1.0](../LICENSE)。第 2 条排除 Anthropic, PBC 等主体。保留 Claude Code 适配，独立用户请按第 2(c) 条核对使用目的、文件传输和服务端留存。客户端支持列表只说明技术兼容性。[许可说明](LICENSING.md)
+
+## 推荐方式 · 让 Agent 先试一条公告
+
+准备 Windows x64 或 Linux x86_64、Git 和 Node.js 22.20+（推荐 24 LTS）。使用 [Vercel Skills CLI](https://github.com/vercel-labs/skills)，无需注册 npm。它会从当前 GitHub 主分支发现技能。若需固定本版，使用下方 ZIP。
+
+```sh
+npx skills add daojiancha/FundRadar --skill fundradar -g
+```
+
+按提示选择客户端。也可以追加 `-a codex` 或 `-a trae-cn`。全局安装会影响当前用户，已有同名技能时先核对来源，不要盲目覆盖。安装后重启客户端，允许助手在本机终端运行。**WorkBuddy** 可在「技能 → 添加技能 → 上传技能」导入[完整 ZIP](https://raw.githubusercontent.com/daojiancha/FundRadar/v0.7.0-beta/downloads/FundRadar-skill.zip)。保留 SKILL.md、LICENSE 和 scripts/setup.mjs。不能运行脚本的客户端请改用下方 MCP 菜单。
+
+> 用 FundRadar 安装并验证本机环境。用虚构数据查询基金 000022 的持仓公司发了什么公告，列出报告期和证据缺口。
+
+只导入 Skill 不会安装或执行程序。明确要求安装后，助手调用 [setup.mjs](../skills/fundradar/scripts/setup.mjs)。它优先复用本版独立环境，首次安装用系统 curl 下载固定摘要的安装器。如果没有 uv，临时下载经过 SHA-256 校验的 uv 0.13.9。Linux 需要 /usr/bin/curl，缺 uv 时还需要 /usr/bin/unzip。Windows 使用系统 curl 和 tar。需要能访问 GitHub、Python 运行时和 PyPI。uv 按锁文件构建本机环境。不要跳过校验或使用不可信镜像。首次自检应收到 1 条虚构的乙公司问询公告，只有标题。不要将技能发现、协议连通与模型回答混为一谈。
+
+### 可核对的本机操作
+
+在**已安装的技能目录**中运行下列独立命令，或让助手根据用户意图执行。路径包含空格时给脚本路径加引号。每条命令分别使用，不要一次执行所有操作。
+
+| 目的 | 命令 |
+|---|---|
+| 首次准备或复测 | `node scripts/setup.mjs setup` |
+| 无 MCP 的虚构查询 | `node scripts/setup.mjs ask "基金 000022 持仓股公告"` |
+| 用户同意后单次联网 | `node scripts/setup.mjs ask "基金 161725 的前十大持仓" --on-demand` |
+| 预览自选，明确保存才移除末尾选项 | `node scripts/setup.mjs configure --fund 161725 --stock 000333 --hours 24 --dry-run` |
+| 核对本机自选与定时状态 | `node scripts/setup.mjs status` |
+| 明确授权每日联网及时间后保存计划 | `node scripts/setup.mjs schedule --at 08:00 --confirm-network` |
+| 打开同一数据目录的网页 | `node scripts/setup.mjs ui` |
+| 保持前台监控或暂停计划 | `node scripts/setup.mjs monitor` 或 `node scripts/setup.mjs pause` |
+| 仅配置 MCP，先预览再移除末尾选项 | `node scripts/setup.mjs connect codex --dry-run` |
+| 移除相同模式的 MCP 条目，保留技能 | `node scripts/setup.mjs disconnect codex` |
+
+自选写入用户主目录下的 `.fundradar/studio`，不迁移原源码目录的数据。已有不同配置会停止，请通过 ui 核对和修改。只保存自选不会开始联网。时区为北京时间，重复启用前先暂停，不会开启飞书或写入系统自启动。请保持 ui 或 monitor 运行，停止进程后不会继续执行。命令行参数可能留在 shell 历史中，勿输入账号、金额或密钥。
+
+connect / disconnect 支持下方六个客户端，项目级参数和模式必须匹配。由 Skills CLI 安装的文件与其他客户端可能共享，请用它管理技能的更新与移除。不要混用两套安装入口。独立服务运行时保留在 `~/.fundradar/agents/v0.7.0-beta`。完整 MCP 菜单安装会直接提供工具和查询说明，无需 Node 辅助脚本。需要独立的 Agent 引导功能时应选择完整 Skill ZIP 或 Skills CLI。
+
+## 传统安装方式 · 同时写入 MCP 与查询说明
 
 新版安装器会在 SKILL.md 同目录写入 LICENSE。手动复制或打包 Skill 时请同时保留这两个文件。内容冲突时安装器会停止，修改过的文件请先人工核对。新版许可仅适用于新版副本，旧版继续适用原许可。
 
-**WorkBuddy v0.5.0 / v0.5.1 单行安装升级**　退出客户端后，可用本版脚本直接运行原安装参数（例如 `workbuddy --on-demand`），也可用 `remove workbuddy --on-demand` 移除旧条目。仅处理原版 Skill、相同模式与受管路径。手动修改过配置或通过 ZIP 安装的用户请先备份，按原路径核对 FundRadar 条目，切勿删除其他服务。其他客户端沿用下文升级步骤。
+**WorkBuddy v0.5.0 / v0.5.1 / v0.6.0 单行安装升级**　退出客户端后，可用本版脚本直接运行原安装参数（例如 `workbuddy --on-demand`），也可用 `remove workbuddy --on-demand` 移除旧条目。仅处理原版 Skill、相同模式与受管路径。手动修改过配置或通过 ZIP 安装的用户请先备份，按原路径核对 FundRadar 条目，切勿删除其他服务。其他客户端沿用下文升级步骤。
 
 ## 通过固定版本脚本安装
 
 Windows x64 或 Linux x86_64 先安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，退出客户端。除上文 WorkBuddy 升级情形，已有安装请先用原来的安装器移除原条目。请先审阅[安装脚本](../tools/install.py)。终端执行远程脚本意味着信任对应版本及其发布者。
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.6.0-beta/tools/install.py codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.7.0-beta/tools/install.py codex --on-demand
 ```
 
 可将 `codex` 替换为 `cursor`、`openclaw`、`workbuddy`、`claude --project .` 或 `vscode --project .`，后两种在目标项目目录执行。重启客户端，按提示允许本地服务。去掉 `--on-demand` 即为虚构演示。加 `--dry-run` 只预览客户端配置变更，首次仍会准备运行环境。
 
-首次安装需访问 GitHub、Python 和 PyPI 下载站。安装器校验运行所需文件的组合 SHA-256，用 uv.lock 构建独立环境，保存在 `~/.fundradar/agents/v0.6.0-beta/`。它不会随下载缓存清理而删除。需要保留底层 Python 解释器。同版本重复安装复用此环境。卸载时在客户端名称前加 `remove`，保留原模式与项目参数，例如
+首次安装需访问 GitHub、Python 和 PyPI 下载站。安装器校验运行所需文件的组合 SHA-256，用 uv.lock 构建独立环境，保存在 `~/.fundradar/agents/v0.7.0-beta/`。它不会随下载缓存清理而删除。需要保留底层 Python 解释器。同版本重复安装复用此环境。卸载时在客户端名称前加 `remove`，保留原模式与项目参数，例如
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.6.0-beta/tools/install.py remove codex --on-demand
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/daojiancha/FundRadar/v0.7.0-beta/tools/install.py remove codex --on-demand
 ```
 
 这会保留其他客户端共用的运行环境。确认所有客户端已移除后可自行清理该版本目录。中断后若提示 installing 已存在，确认没有安装进程再清理版本目录中的空 installing 目录。
 
 ## 从 ZIP 安装
 
-**准备**　下载 [v0.6.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.6.0-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
+**准备**　下载 [v0.7.0 Beta 源码](https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.7.0-beta.zip)，完整解压到可信、可写、打算长期保留的位置。首次需要访问 GitHub 和 PyPI。先退出客户端。
 
 **升级**　先在原目录用旧版安装器卸载对应客户端条目，再安装新版。不要删除日报。卸载和安装都建议先退出客户端。
 

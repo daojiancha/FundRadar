@@ -1,5 +1,12 @@
 # FundRadar 版本说明
 
+## v0.7.0 Beta · 让 Agent 完成首次安装
+
+- 从 GitHub 获取 [Skill](skills/fundradar/SKILL.md)，明确要求安装后，助手可自动准备 Python 3.12 和依赖，运行 000022 虚构自检。可使用随包脚本直接查询，MCP 可选。
+- 新增本机自选预览与首次保存、计划状态、单独授权的每日联网查询和暂停。已有不同配置会保留。定时需运行网页或监控进程。
+- 新增仅管理 MCP 的连接方式，保护 Skills CLI 共用目录。原版单行安装的 WorkBuddy v0.5.0、v0.5.1 和 v0.6.0 支持按原参数升级。
+- [上手指南](docs/AGENT_SETUP.md) · [直接下载根目录版 Skill](https://raw.githubusercontent.com/daojiancha/FundRadar/v0.7.0-beta/downloads/FundRadar-skill.zip)。使用通用 Skills CLI，未发布独立 npm 包。
+
 ## v0.6.0 Beta · 许可、署名与社区
 
 - 自本版起采用 [MITNC-1.0](LICENSE)，标识为 LicenseRef-MITNC-1.0。源码可见。第 2 条排除 Anthropic, PBC 等主体，并规定传递限制。v0.5.1 及更早 MIT 副本和第三方许可保持不变。[许可迁移说明](docs/LICENSING.md)

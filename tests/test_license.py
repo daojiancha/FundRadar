@@ -100,12 +100,24 @@ def test_skill_distribution(tmp_path):
     archive = first.read_bytes()
     assert package(tmp_path).read_bytes() == archive
     with ZipFile(first) as z:
-        assert sorted(z.namelist()) == ["fundradar/LICENSE", "fundradar/SKILL.md"]
+        assert sorted(z.namelist()) == [
+            "fundradar/LICENSE",
+            "fundradar/SKILL.md",
+            "fundradar/scripts/setup.mjs",
+        ]
         assert z.read("fundradar/LICENSE") == (ROOT / "LICENSE").read_bytes().replace(
             b"\r\n", b"\n"
         )
         assert z.read("fundradar/SKILL.md") == (
             ROOT / "skills/fundradar/SKILL.md"
+        ).read_bytes().replace(b"\r\n", b"\n")
+
+    flat = package(tmp_path, flat=True)
+    assert flat.read_bytes() == (ROOT / "downloads/FundRadar-skill.zip").read_bytes()
+    with ZipFile(flat) as z:
+        assert sorted(z.namelist()) == ["LICENSE", "SKILL.md", "scripts/setup.mjs"]
+        assert z.read("scripts/setup.mjs") == (
+            ROOT / "skills/fundradar/scripts/setup.mjs"
         ).read_bytes().replace(b"\r\n", b"\n")
 
 

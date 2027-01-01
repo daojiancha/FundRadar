@@ -6,7 +6,7 @@ Use a small fictional fixture and describe the failure and expected output. Keep
 
 ## 本地检查 · Local checks
 
-Python 3.12 与 uv，首次同步需要联网。The first sync needs network access.
+Python 3.12 与 uv，独立 Skill 安装验证还需要 Node.js 22.20+。首次同步需要联网。The first sync needs network access.
 
 ```sh
 uv sync --frozen
@@ -23,7 +23,7 @@ Describe timestamps, permitted access, request limits and failure behavior. Use 
 
 ## 运行文件变更
 
-单行安装器在构建前校验版本内的运行文件，摘要覆盖 fundradar、examples/demo、技能、许可证、pyproject.toml 和 uv.lock。修改这些内容时请先检查并暂存预期文件。运行 `python -I tools/check_install.py "$(git write-tree)" --print-digest` 获取暂存内容的组合 SHA-256，核对改动后更新 tools/install.py 的 DIGEST。提交后执行 `python -I tools/check_install.py`。请勿复用已发布的标签。
+单行安装器在构建前校验版本内的运行文件，摘要覆盖 fundradar、examples/demo、技能、许可证、pyproject.toml 和 uv.lock。修改这些内容时请先检查并暂存预期文件。运行 `python -I tools/check_install.py "$(git write-tree)" --print-digest` 获取暂存内容的组合 SHA-256，核对改动后更新 tools/install.py 的 DIGEST。同步更新 skills/fundradar/scripts/setup.mjs 的 digest。用 `sha256sum tools/install.py` 核对 LF 原文并更新 setup.mjs 的 installerHash。按下文重新生成下载包，全部暂存后执行 `python -I tools/check_install.py "$(git write-tree)"`。请勿复用已发布的标签。
 
 ## 贡献授权 · Contribution terms
 
@@ -31,4 +31,4 @@ Describe timestamps, permitted access, request limits and failure behavior. Use 
 
 By submitting original work for inclusion, you confirm you have the right to license your contribution under MITNC-1.0, including Section 2, and do so. You retain your copyright. Identify third-party material and its license separately. Check [the license guide](docs/LICENSING.md) before sharing a contribution with hosted tools.
 
-独立技能目录的 LICENSE 须与根目录一致。更新许可或版本后请检查安装、卸载和失败回滚，并执行 `python tools/package_skill.py` 生成仅含技能说明及许可的分发包。
+独立技能目录的 LICENSE 须与根目录一致。更新许可或版本后请检查安装、卸载和失败回滚，并执行 `python tools/package_skill.py` 生成两个包含 SKILL.md、LICENSE 和 scripts/setup.mjs 的分发包。把 dist 下带 -root- 的文件复制到 downloads/FundRadar-skill.zip，测试会逐字比较。

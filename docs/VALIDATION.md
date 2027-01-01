@@ -1,4 +1,11 @@
-# FundRadar v0.6.0 Beta 验证记录
+# FundRadar v0.7.0 Beta 验证记录
+
+- 使用 Node 24 和 Python 3.12。两平台的 `tools/check_install.py` 在独立用户目录验证固定安装器、损坏文件拦截、样本查询、环境复用、自选配置、定时保存与暂停，以及只写 MCP 的连接和断开。CI 从当前提交生成源码包，无需等待公开标签。
+- `tools/check_agent.py` 通过 MCP SDK 实际调用六种生成配置的 11 个只读工具。该检查不代表逐一登录桌面客户端或验证云模型输出。虚构演示不会验证公开来源的实时可用性。
+- `python tools/package_skill.py` 生成包含 scripts/setup.mjs 的两种 ZIP，根目录版与 downloads/FundRadar-skill.zip 一致。前一版的双文件上传包不提供本版自动安装能力。WorkBuddy 手动上传后请核实脚本保留情况。
+- [本版 CI](https://github.com/daojiancha/FundRadar/actions/workflows/test.yml) · [首次安装与验收](AGENT_SETUP.md)。以下为历史版本验证范围。
+
+## FundRadar v0.6.0 Beta 验证记录
 
 本版重点验证分发和升级。测试用冻结版模板摘要校验 MITNC-1.0，仅允许替换版权行。六种客户端的 SDK 检查同时验证许可证写入及卸载。单行安装检查将安装后的 LICENSE 与归档逐字比对，覆盖重复安装、移除和运行环境复用。另有冲突保护、写入失败回滚和旧版 WorkBuddy 升级测试。
 

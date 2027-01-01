@@ -19,7 +19,7 @@
 
 论文、演示或技术文章可用 [CITATION.cff](../CITATION.cff)。建议引用格式如下。
 
-> daojiancha (2026). FundRadar · 持仓雷达 (0.6.0-beta) [Computer software]. https://github.com/daojiancha/FundRadar/releases/tag/v0.6.0-beta
+> daojiancha (2027). FundRadar · 持仓雷达 (0.7.0-beta) [Computer software]. https://github.com/daojiancha/FundRadar/releases/tag/v0.7.0-beta
 
 学术引用和主页链接是自愿的。再分发时仍须保留许可要求的声明。欢迎客观说明与 FundRadar 的兼容性，发布修改版时请清楚标明维护者与来源，避免暗示官方认可。项目未声称拥有第三方名称或标识。
 

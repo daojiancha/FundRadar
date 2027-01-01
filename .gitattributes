@@ -1,2 +1,5 @@
 *.cmd text eol=crlf
 *.sh text eol=lf
+*.mjs text eol=lf
+tools/install.py text eol=lf
+skills/fundradar/SKILL.md text eol=lf

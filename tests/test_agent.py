@@ -202,7 +202,7 @@ def test_workbuddy_stores_explicit_transport(tmp_path):
 
 
 @pytest.mark.parametrize("transport", [True, False])
-@pytest.mark.parametrize("old_tag", ["v0.5.0-beta", "v0.5.1-beta"])
+@pytest.mark.parametrize("old_tag", ["v0.5.0-beta", "v0.5.1-beta", "v0.6.0-beta"])
 def test_workbuddy_tagged_upgrade(tmp_path, monkeypatch, transport, old_tag):
     import hashlib
 
@@ -229,13 +229,13 @@ def test_workbuddy_tagged_upgrade(tmp_path, monkeypatch, transport, old_tag):
         entry.pop("type", None)
     data["disabledMcpServers"] = []
     cfg.write_text(json.dumps(data))
-    monkeypatch.setattr(installer.sys, "executable", runtime("v0.6.0-beta"))
+    monkeypatch.setattr(installer.sys, "executable", runtime("v0.7.0-beta"))
     with pytest.raises(ValueError):
         installer.change("workbuddy", tmp_path, [])
     installer.change("workbuddy", tmp_path, opts)
     assert json.loads(cfg.read_bytes())["mcpServers"]["fundradar"][
         "command"
-    ] == runtime("v0.6.0-beta")
+    ] == runtime("v0.7.0-beta")
     installer.change("workbuddy", tmp_path, opts, remove=True)
     assert not skill.exists()
 

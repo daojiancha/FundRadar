@@ -24,6 +24,7 @@ PROJECT = {"claude", "vscode"}
 
 
 LEGACY_WORKBUDDY = {
+    "834ffa5c1b32e3fdd73263c8997047e379de27b2927bf6da2197cfd372a9e1ea": "v0.6.0-beta",
     "45e8b5077978d16bbe7391752502a8b306bb2aed03f957ffa5240571a9dd5850": "v0.5.0-beta",
     "9230c3e9e3fa1a094d5996fdc9d15465783d206c1e278a6363808874447ec17d": "v0.5.1-beta",
 }
@@ -110,7 +111,16 @@ def merge(client, original, entry, remove):
     return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode()
 
 
-def change(client, base, options, *, remove=False, dry_run=False, codex_home=None):
+def change(
+    client,
+    base,
+    options,
+    *,
+    remove=False,
+    dry_run=False,
+    codex_home=None,
+    mcp_only=False,
+):
     cfg, skills, _ = CLIENTS[client]
     if client == "codex" and codex_home is not None:
         base = codex_home
@@ -118,7 +128,11 @@ def change(client, base, options, *, remove=False, dry_run=False, codex_home=Non
     config = base / cfg
     skill = base / skills / "fundradar/SKILL.md"
     license_file = skill.with_name("LICENSE")
-    for path in (config, skill, license_file):
+    if not mcp_only and (
+        skill.parent.is_symlink() or (skill.parent / "scripts/setup.mjs").exists()
+    ):
+        raise ValueError("Skill managed externally. Use --mcp-only to preserve it.")
+    for path in [config] if mcp_only else [config, skill, license_file]:
         if path.is_symlink() or not path.resolve().is_relative_to(base.resolve()):
             raise ValueError("Unsafe configuration path")
     entry = {
@@ -137,6 +151,11 @@ def change(client, base, options, *, remove=False, dry_run=False, codex_home=Non
     if client in ("vscode", "workbuddy"):
         entry["type"] = "stdio"
     before = config.read_bytes() if config.exists() else None
+    if mcp_only:
+        updated = merge(client, before, entry, remove)
+        if not dry_run and before != updated:
+            atomic_write(config, updated)
+        return config, None
     previous = skill.read_bytes() if skill.exists() else None
     payload = skill_bytes()
     original = before
@@ -144,7 +163,7 @@ def change(client, base, options, *, remove=False, dry_run=False, codex_home=Non
     legacy = LEGACY_WORKBUDDY.get(hashlib.sha256(previous or b"").hexdigest())
     if client == "workbuddy" and legacy and before:
         agents = base / ".fundradar" / "agents"
-        suffix = Path(sys.executable).relative_to(agents / "v0.6.0-beta")
+        suffix = Path(sys.executable).relative_to(agents / "v0.7.0-beta")
         if suffix not in (
             Path("runtime/bin/python"),
             Path("runtime/Scripts/python.exe"),
@@ -186,6 +205,11 @@ def main():
     parser.add_argument("action", choices=["install", "remove", "menu"])
     parser.add_argument("client", choices=CLIENTS, nargs="?")
     parser.add_argument("--project", type=Path)
+    parser.add_argument(
+        "--mcp-only",
+        action="store_true",
+        help="Leave externally managed skills untouched",
+    )
     parser.add_argument("--dry-run", action="store_true")
     add_options(parser)
     args = parser.parse_args()
@@ -258,6 +282,7 @@ def main():
             options,
             remove=args.action == "remove",
             dry_run=args.dry_run,
+            mcp_only=args.mcp_only,
             codex_home=Path(override).resolve() if override else None,
         )
         print(
@@ -268,7 +293,7 @@ def main():
             else "Installed",
             args.client,
             radar.mode,
-            *paths,
+            *(p for p in paths if p is not None),
             sep="\n",
         )
         if not args.dry_run and args.action != "remove":

@@ -1,6 +1,6 @@
 [project]
 name = "fundradar"
-version = "0.6.0"
+version = "0.7.0"
 license = "LicenseRef-MITNC-1.0"
 authors = [{name = "daojiancha"}]
 maintainers = [{name = "daojiancha"}]
@@ -22,7 +22,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/daojiancha/FundRadar"
 Issues = "https://github.com/daojiancha/FundRadar/issues"
-License = "https://github.com/daojiancha/FundRadar/blob/v0.6.0-beta/LICENSE"
+License = "https://github.com/daojiancha/FundRadar/blob/v0.7.0-beta/LICENSE"
 
 [project.optional-dependencies]
 ocr = ["tesserocr==2.13.0"]

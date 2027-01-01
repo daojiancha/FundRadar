@@ -4,7 +4,7 @@
 
 ## 三分钟试读
 
-1. 从 [Releases](https://github.com/daojiancha/FundRadar/releases/tag/v0.6.0-beta) 下载源码并解压。Windows x64 双击 `Start-FundRadar.cmd`。Linux x86_64 安装 uv 后运行 `sh Start-FundRadar.sh`。首次安装需要网络。
+1. 从 [Releases](https://github.com/daojiancha/FundRadar/releases/tag/v0.7.0-beta) 下载源码并解压。Windows x64 双击 `Start-FundRadar.cmd`。Linux x86_64 安装 uv 后运行 `sh Start-FundRadar.sh`。首次安装需要网络。
 2. 选「预览示例」，搜索 `000022`。应只看到一条乙公司的问询公告。检查报告期和原文状态。样本是虚构的，只有标题，没有正文与页码。
 3. 回到配置页，点「试读两季变化」。确认演示基金 000011 连续两季在列的股票从 6.50% 变为 8.00%，差值为 1.50 个百分点。进入和退出名单的股票应显示空缺。
 
@@ -24,7 +24,7 @@
 
 > FundRadar 持仓雷达把沪深上市公司公告与基金披露的历史持仓关联起来。打开日报，就能看到命中原因、报告期和可核对的原文。支持本机自选组合、每日新增提醒和两季前十持仓比较，也可接入支持 MCP 的 Agent。历史披露可能滞后，仅供信息核对。
 
-分享时请注明 [项目主页](https://github.com/daojiancha/FundRadar)、版本和演示数据性质。v0.6.0 Beta 使用 [MITNC-1.0](LICENSING.md)，源码可见，第 2 条排除 Anthropic 等主体。作者和引用信息见 [CITATION.cff](../CITATION.cff)。
+分享时请注明 [项目主页](https://github.com/daojiancha/FundRadar)、版本和演示数据性质。v0.7.0 Beta 使用 [MITNC-1.0](LICENSING.md)，源码可见，第 2 条排除 Anthropic 等主体。作者和引用信息见 [CITATION.cff](../CITATION.cff)。
 
 ## Try it and contribute
 

@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def package(out):
+def package(out, *, flat=False):
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
         "project"
     ]
@@ -24,10 +24,23 @@ def package(out):
     ):
         raise ValueError("Skill version or license mismatch")
     out.mkdir(parents=True, exist_ok=True)
-    target = out / f"FundRadar-skill-{version}.zip"
+    prefix = "" if flat else "fundradar/"
+    suffix = "-root" if flat else ""
+    target = out / f"FundRadar-skill{suffix}-{version}.zip"
+    script = (source / "scripts/setup.mjs").read_text(encoding="utf-8")
+    installer = (ROOT / "tools/install.py").read_text(encoding="utf-8")
+    if (
+        sha256(installer.encode()).hexdigest() not in script
+        or f"v{version}-beta" not in script
+    ):
+        raise ValueError("Skill installer or version mismatch")
     with ZipFile(target, "w") as archive:
-        for name, text in [("SKILL.md", skill), ("LICENSE", license_text)]:
-            entry = ZipInfo("fundradar/" + name)
+        for name, text in [
+            ("SKILL.md", skill),
+            ("LICENSE", license_text),
+            ("scripts/setup.mjs", script),
+        ]:
+            entry = ZipInfo(prefix + name)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, text.encode())
@@ -35,5 +48,6 @@ def package(out):
 
 
 if __name__ == "__main__":
-    file = package(ROOT / "dist")
-    print(sha256(file.read_bytes()).hexdigest(), file.name)
+    for flat in (False, True):
+        file = package(ROOT / "dist", flat=flat)
+        print(sha256(file.read_bytes()).hexdigest(), file.name)

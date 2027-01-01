@@ -1,7 +1,9 @@
 """Verify release inputs and installation in an isolated home, including reuse and removal."""
 
+import json
 import os
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -29,6 +31,46 @@ def check():
         home = Path(work)
         cfg = home / ".codex"
         os.environ.update(HOME=work, USERPROFILE=work, CODEX_HOME=str(cfg))
+        helpers = script.parents[1] / "skills/fundradar/scripts"
+        entrypoint = helpers / "setup.mjs"
+        bundle = home / "bundle"
+        bundle.mkdir()
+        shutil.copyfile(script, bundle / "install.py")
+        (bundle / "source.zip").write_bytes(raw)
+
+        def node(*args, ok=True):
+            result = subprocess.run(
+                ["node", entrypoint, *args],
+                cwd=work,
+                check=False,
+                stdout=subprocess.PIPE,
+                timeout=180,
+            )
+            assert (result.returncode == 0) == ok, args[0]
+            return result.stdout
+
+        (bundle / "install.py").write_bytes(b"invalid")
+        node("setup", "--bundle", bundle, ok=False)
+        assert not (home / ".fundradar").exists()
+        shutil.copyfile(script, bundle / "install.py")
+        sample = json.loads(node("setup", "--bundle", bundle))
+        assert sample["fictional"] and sample["total"] == 1
+        assert json.loads(node("setup")) == sample
+        assert json.loads(node("ask", "基金 000022 持仓股公告"))["total"] == 1
+        assert json.loads(node("configure", "--stock", "000333", "--fund", "161725"))[
+            "created"
+        ]
+        assert not json.loads(node("status"))["plan"]["enabled"]
+        assert json.loads(node("schedule", "--at", "08:00", "--confirm-network"))[
+            "plan"
+        ]["enabled"]
+        assert not json.loads(node("pause"))["plan"]["enabled"]
+        node("connect", "codex")
+        assert not (cfg / "skills").exists()
+        node("disconnect", "codex")
+        print(
+            "Verified standalone Skill setup, cache, query, configuration and MCP-only mode"
+        )
         python = bootstrap["ensure_runtime"](home, lambda: raw)
 
         subprocess.run(
