@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FundRadar 持仓雷达 · 从基金持仓看公司公告</title>
+<meta name="description" content="按基金披露的历史持仓筛选沪深公告。核对报告期、公告原文和证据缺口。在你的电脑上运行，先用虚构样例体验。">
+<link rel="icon" href="radar.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="brand" href="./"><img src="radar.svg" width="36" height="36" alt="">FundRadar <span>持仓雷达</span></a>
+  <a class="guide" href="https://github.com/daojiancha/FundRadar/blob/main/docs/AGENT_SETUP.md">使用指南</a>
+  <a class="github" href="https://github.com/daojiancha/FundRadar">GitHub ↗</a>
+</nav></header>
+<main>
+<section class="hero"><div class="wrap grid">
+  <div class="intro">
+    <p class="eyebrow"><i></i> 公告追踪助手 <span> / </span> v0.7.0 Beta</p>
+    <h1>公司发了公告，<br>和我的基金<br><em>有什么关系？</em></h1>
+    <p class="lead">用基金披露的历史持仓，筛出相关的沪深公告。<br>看看为什么命中，哪些事实还需要核对。</p>
+    <div class="actions"><a class="cta" href="#install">安装到 Agent <b>↓</b></a><a class="textlink" href="https://github.com/daojiancha/FundRadar/blob/main/examples/demo/report.example.md">读一份示例早报 ↗</a></div>
+    <p class="tiny">Windows x64 · Linux x86_64　/　本机运行</p>
+  </div>
+  <div class="preview">
+    <div class="head"><strong>试试切换基金</strong><span>虚构样例</span></div>
+    <div class="choices" role="group" aria-label="虚构基金"><button data-fund="000022" aria-pressed="true">基金 000022</button><button data-fund="000011" aria-pressed="false">基金 000011</button></div>
+    <div aria-live="polite">
+    <div class="line"><span>近 24 小时</span><span id="count">1 条关联公告</span></div>
+    <div id="items">
+      <article><div class="meta"><span>监管问询</span>10-19　20:00</div>
+        <h2>乙公司收到监管问询函</h2><div class="trace"><b>000022</b><small>二季报</small><b>乙公司</b><strong>6.00%</strong></div>
+        <p>报告期末 2026-06-30，权重为占该基金净资产的比例。实际持仓可能已变动。</p>
+        <aside><b>仅标题</b>　问询事项和回复期限待核对。收到问询本身不代表违规成立。</aside>
+      </article>
+    </div></div>
+    <div class="base">样例时间　2026-10-20　08:00 北京时间</div>
+  </div>
+</div></section>
+<section id="install" class="wrap">
+  <p class="eyebrow">快速开始　/　QUICK START</p>
+  <h2>用 Agent 查第一条公告</h2>
+  <div class="step"><h3>01　添加技能</h3><div>
+    <p>准备 <a href="https://nodejs.org/">Node.js 22.20+</a>、Git 和能使用本机终端的 Agent。运行后按提示选择客户端，完成后重启。</p>
+    <div class="box"><code id="command">npx skills add daojiancha/FundRadar --skill fundradar -g</code><button data-copy="command">复制命令</button></div>
+    <p>使用 WorkBuddy？在「技能 → 添加技能 → 上传技能」导入 <a href="https://raw.githubusercontent.com/daojiancha/FundRadar/v0.7.0-beta/downloads/FundRadar-skill.zip">v0.7.0 技能包 ↓</a>，可跳过上面的命令。</p></div>
+  </div>
+  <div class="step"><h3>02　发送这句话</h3><div>
+    <div class="box"><span id="prompt">用 FundRadar 安装并验证本机环境。请用虚构数据回答「基金 000022 的持仓公司发了什么公告？」并列出报告期和证据缺口。</span><button data-copy="prompt">复制提问</button></div>
+    <p>首次安装需联网下载运行环境和依赖。示例无需券商账号或额外模型密钥，宿主 Agent 可能收费。核对结果应为 1 条乙公司问询公告，仅有标题。</p></div>
+  </div>
+  <details><summary>不用 Agent，怎么在本机看报告？</summary>
+    <p><a href="https://github.com/daojiancha/FundRadar/archive/refs/tags/v0.7.0-beta.zip">下载源码 ZIP</a> 并解压。Windows 双击 <code>Start-FundRadar.cmd</code>。Linux 安装 uv 后运行 <code>sh Start-FundRadar.sh</code>。打开「预览示例」，搜索 000022。</p>
+  </details>
+  <details><summary>我的自选和持仓会发给谁？</summary>
+    <p>本页只切换虚构样例。安装后，自选保存在本机。联网查询会将相关代码发送给公开数据源，宿主模型可能接收提问和工具结果。定时采集需单独授权并保持本机进程运行。</p>
+  </details>
+</section>
+</main>
+<footer><div class="wrap"><span>FundRadar · <a href="https://github.com/daojiancha">@daojiancha</a>　<a href="https://github.com/daojiancha/FundRadar/blob/main/LICENSE">MITNC-1.0</a></span><span>仅供核对公开信息，不构成投资建议。</span></div></footer>
+</body>
+</html>
